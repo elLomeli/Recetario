@@ -8,7 +8,11 @@ pluginManagement {
             }
         }
         mavenCentral()
-        gradlePluginPortal()
+        gradlePluginPortal {
+            content {
+                includeGroupAndSubgroups("org.gradle.toolchains")
+            }
+        }
     }
 }
 plugins {
