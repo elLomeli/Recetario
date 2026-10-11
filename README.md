@@ -31,11 +31,13 @@ Recetario cuesta $0: Firebase se usa solo en el plan gratuito Spark, sin cuenta 
 La firma se lee de `local.properties` o de variables de entorno con estos nombres; nunca se escribe en los archivos de Gradle ni en el repositorio:
 
 ```
-RECETARIO_RELEASE_STORE_FILE=C:/ruta/al/keystore.jks
+RECETARIO_RELEASE_STORE_FILE=.android/recetario-release.jks
 RECETARIO_RELEASE_STORE_PASSWORD=...
 RECETARIO_RELEASE_KEY_ALIAS=...
 RECETARIO_RELEASE_KEY_PASSWORD=...
 ```
+
+La ruta del keystore puede ser absoluta o relativa a tu carpeta de usuario.
 
 Respalda el keystore y su contraseña fuera del repositorio. Si se pierden, no podrás actualizar la app instalada sin desinstalarla.
 

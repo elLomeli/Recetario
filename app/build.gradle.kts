@@ -37,7 +37,9 @@ android {
 
     signingConfigs {
         create("release") {
-            releaseSigningValue("RECETARIO_RELEASE_STORE_FILE")?.let { storeFile = file(it) }
+            releaseSigningValue("RECETARIO_RELEASE_STORE_FILE")?.let { path ->
+                storeFile = File(path).takeIf { it.isAbsolute } ?: File(System.getProperty("user.home"), path)
+            }
             storePassword = releaseSigningValue("RECETARIO_RELEASE_STORE_PASSWORD")
             keyAlias = releaseSigningValue("RECETARIO_RELEASE_KEY_ALIAS")
             keyPassword = releaseSigningValue("RECETARIO_RELEASE_KEY_PASSWORD")
