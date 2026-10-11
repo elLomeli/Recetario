@@ -22,4 +22,62 @@ Recetario para tablet Android: crea, consulta, edita, busca y organiza tus recet
 
 ## Costo
 
-Recetario cuesta $0: Firebase se usa solo en el plan gratuito Spark, sin cuenta de facturación. Si se agota una cuota gratuita, la app te avisa y nada se pierde.
+Recetario cuesta $0: Firebase se usa solo en el plan gratuito Spark, sin cuenta de facturación. Si se agota una cuota gratuita, la app te avisa y nada se pierde. Si alguna consola te pide vincular facturación o cambiar al plan Blaze, detente: ningún paso de esta guía lo necesita.
+
+## Configuración local
+
+### Firma de release
+
+La firma se lee de `local.properties` o de variables de entorno con estos nombres; nunca se escribe en los archivos de Gradle ni en el repositorio:
+
+```
+RECETARIO_RELEASE_STORE_FILE=C:/ruta/al/keystore.jks
+RECETARIO_RELEASE_STORE_PASSWORD=...
+RECETARIO_RELEASE_KEY_ALIAS=...
+RECETARIO_RELEASE_KEY_PASSWORD=...
+```
+
+Respalda el keystore y su contraseña fuera del repositorio. Si se pierden, no podrás actualizar la app instalada sin desinstalarla.
+
+Para ver las huellas SHA-1 y SHA-256 de depuración y de release:
+
+```
+./gradlew :app:signingReport
+```
+
+### google-services.json
+
+Descárgalo de la consola de Firebase y colócalo en `app/google-services.json`. Está en `.gitignore` y nunca se sube al repositorio.
+
+## Firebase en el plan Spark
+
+1. En la [consola de Firebase](https://console.firebase.google.com) crea el proyecto sin Google Analytics y no cambies al plan Blaze.
+2. Registra la app Android con el paquete `com.example.recetario` y agrega en la configuración del proyecto las huellas SHA-1 y SHA-256 de depuración y de release.
+3. En **AI Logic**, elige **Gemini Developer API**. Firebase guarda la clave de Gemini en sus servidores: no la copies a la app ni al repositorio.
+4. En **Remote Config**, crea el parámetro de texto `transcription_model` con el valor del modelo Flash gratuito (la app usa `gemini-3.8-flash` si no hay valor) y publícalo.
+
+### App Check
+
+1. En **App Check > Apps**, registra la app con **Play Integrity** usando la huella SHA-256 de release.
+2. En la configuración de Play Integrity, desactiva el requisito de reconocimiento de Play (`PLAY_RECOGNIZED`) y el de licencia (`LICENSED`), porque la app no se distribuye en Google Play, y exige **integridad del dispositivo**.
+3. En la consola de Google Cloud del mismo proyecto, habilita **Play Integrity API**. No hace falta vincular Play Console; la cuota predeterminada es de 10,000 solicitudes diarias sin costo.
+4. Para compilaciones de depuración, abre la app y busca en Logcat el mensaje `Enter this debug secret into the allow list`. Registra ese valor en **App Check > Apps > Administrar tokens de depuración**. No lo guardes en archivos ni en el repositorio; desinstalar la app genera uno nuevo.
+5. Cuando las métricas de App Check muestren solicitudes verificadas, activa la aplicación obligatoria (*enforcement*) para Firebase AI Logic.
+
+### Restricción de la clave de API de Firebase
+
+En Google Cloud, en **APIs y servicios > Credenciales**, edita la clave de Android creada por Firebase:
+
+- Restricción de aplicación: apps de Android con el paquete `com.example.recetario` y las huellas SHA-1 de depuración y de release.
+- Restricción de API: Firebase AI Logic API, Firebase App Check API, Firebase Installations API y Firebase Remote Config API.
+
+## Respaldo en Google Drive
+
+1. En Google Cloud, habilita **Google Drive API**.
+2. En **Google Auth Platform**, configura la pantalla de consentimiento como app externa en modo de prueba y agrega tu cuenta como usuario de prueba.
+3. En **Acceso a datos**, agrega solo el alcance `https://www.googleapis.com/auth/drive.file`.
+4. En **Clientes**, crea un cliente OAuth de tipo Android para el paquete `com.example.recetario` con la huella SHA-1 de depuración y otro con la de release.
+
+## Integración continua
+
+El flujo de GitHub Actions reconstruye `google-services.json` desde el secreto `GOOGLE_SERVICES_JSON` (el archivo en base64). Crea el secreto tanto en los secretos de Actions como en los de Dependabot para que también compilen sus pull requests.

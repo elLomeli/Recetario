@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,7 +7,15 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.room)
+    alias(libs.plugins.google.services)
 }
+
+val localProperties = Properties().apply {
+    val file = rootProject.file("local.properties")
+    if (file.exists()) file.inputStream().use(::load)
+}
+
+fun releaseSigningValue(name: String): String? = System.getenv(name) ?: localProperties.getProperty(name)
 
 android {
     namespace = "com.example.recetario"
@@ -25,8 +35,18 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    signingConfigs {
+        create("release") {
+            releaseSigningValue("RECETARIO_RELEASE_STORE_FILE")?.let { storeFile = file(it) }
+            storePassword = releaseSigningValue("RECETARIO_RELEASE_STORE_PASSWORD")
+            keyAlias = releaseSigningValue("RECETARIO_RELEASE_KEY_ALIAS")
+            keyPassword = releaseSigningValue("RECETARIO_RELEASE_KEY_PASSWORD")
+        }
+    }
+
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release").takeIf { it.storeFile != null }
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

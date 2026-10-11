@@ -1,3 +1,12 @@
 <resources>
     <string name="app_name">Recetario</string>
+    <string name="quota_gemini_daily_title">Por hoy se terminaron las lecturas gratuitas</string>
+    <string name="quota_gemini_daily_body">No se perdió nada: tus escaneos quedan guardados y se leerán solos %1$s, cuando se reinicie la cuota gratuita de Gemini. Mientras tanto puedes seguir usando la app.</string>
+    <string name="quota_reset_today">hoy a las %1$s</string>
+    <string name="quota_reset_tomorrow">mañana a las %1$s</string>
+    <string name="quota_gemini_no_free_tier">El modelo de Gemini configurado ya no tiene cuota gratuita para tu proyecto. Tus escaneos siguen guardados; revisa el modelo en Remote Config.</string>
+    <string name="ai_error_device_not_verified">No pudimos confirmar que esta tablet es segura, así que Google no aceptó la lectura. Tus escaneos siguen guardados. Revisa que Google Play Services esté actualizado e inténtalo más tarde.</string>
+    <string name="ai_error_not_configured">La lectura con Gemini todavía no está configurada en Firebase. Tus escaneos siguen guardados.</string>
+    <string name="ai_error_rejected">Gemini no pudo leer estas páginas. Puedes escribir la receta tú o intentar con otro escaneo.</string>
+    <string name="ai_error_temporary">No se pudo conectar con Gemini. Lo intentaremos de nuevo cuando haya conexión.</string>
 </resources>

@@ -1,0 +1,28 @@
+<resources>
+    <string name="debug_open_transcription_poc">Prueba de transcripción con Gemini</string>
+    <string name="poc_title">Prueba de concepto: transcripción</string>
+    <string name="poc_model">Modelo: %1$s</string>
+    <string name="poc_app_check_unknown">App Check: sin verificar</string>
+    <string name="poc_app_check_valid">App Check: token válido hasta las %1$s</string>
+    <string name="poc_app_check_failed">App Check: no se pudo obtener el token (%1$s)</string>
+    <string name="poc_check_app_check">Verificar App Check</string>
+    <string name="poc_scan">Escanear receta</string>
+    <string name="poc_sample">Usar receta de muestra</string>
+    <string name="poc_simulate_daily">Simular cuota diaria agotada</string>
+    <string name="poc_simulate_minute">Simular límite por minuto</string>
+    <string name="poc_clear_limit">Limpiar límite</string>
+    <string name="poc_back">Volver</string>
+    <string name="poc_stage_preparing">Preparando páginas…</string>
+    <string name="poc_stage_reading">Leyendo con Gemini…</string>
+    <string name="poc_elapsed">Tiempo total: %1$.1f s</string>
+    <string name="poc_other_error">Error: %1$s</string>
+    <string name="poc_limit_per_minute">Límite por minuto: en la app se reintentaría en silencio en %1$d s.</string>
+    <string name="poc_limit_daily">Límite diario: los escaneos pasarían a esperar cuota.</string>
+    <string name="poc_limit_unknown">Límite sin tipo reconocido: se reintentaría y tras 3 intentos se trataría como diario.</string>
+    <string name="poc_parsed_meta">Categoría: %1$s · Porciones: %2$.0f</string>
+    <string name="poc_parsed_ingredient">• %1$s</string>
+    <string name="poc_parsed_step">%1$d. %2$s</string>
+    <string name="poc_parsed_notes">Notas: %1$s</string>
+    <string name="poc_parse_error">El JSON no coincide con el esquema: %1$s</string>
+    <string name="poc_raw_json">Respuesta JSON del modelo</string>
+</resources>
