@@ -1,6 +1,7 @@
 package com.example.recetario.core.quota.domain
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import org.junit.Assert.assertEquals
@@ -65,5 +66,14 @@ class QuotaResetCalculatorTest {
 
         assertEquals(Instant.parse("2026-10-12T07:00:00Z"), result.toInstant())
         assertEquals(ZonedDateTime.of(2026, 10, 12, 16, 0, 0, 0, tokyo), result)
+    }
+
+    @Test
+    fun quotaDayFollowsPacificTime() {
+        fun quotaDay(now: String) = QuotaResetCalculator.geminiQuotaDay(Instant.parse(now))
+
+        assertEquals(LocalDate.of(2026, 10, 11), quotaDay("2026-10-12T06:59:59Z"))
+        assertEquals(LocalDate.of(2026, 10, 12), quotaDay("2026-10-12T07:00:00Z"))
+        assertEquals(LocalDate.of(2026, 11, 2), quotaDay("2026-11-02T08:00:00Z"))
     }
 }
