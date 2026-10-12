@@ -64,7 +64,7 @@ Descárgalo de la consola de Firebase y colócalo en `app/google-services.json`.
 2. En la configuración de Play Integrity, desactiva el requisito de reconocimiento de Play (`PLAY_RECOGNIZED`) y el de licencia (`LICENSED`), porque la app no se distribuye en Google Play, y exige **integridad del dispositivo**.
 3. En la consola de Google Cloud del mismo proyecto, habilita **Play Integrity API**. No hace falta vincular Play Console; la cuota predeterminada es de 10,000 solicitudes diarias sin costo.
 4. Para compilaciones de depuración, abre la app y busca en Logcat el mensaje `Enter this debug secret into the allow list`. Registra ese valor en **App Check > Apps > Administrar tokens de depuración**. No lo guardes en archivos ni en el repositorio; desinstalar la app genera uno nuevo.
-5. Cuando las métricas de App Check muestren solicitudes verificadas, activa la aplicación obligatoria (*enforcement*) para Firebase AI Logic.
+5. El asistente de AI Logic activa la aplicación obligatoria (*enforcement*) de App Check automáticamente, así que registra el token de depuración de cada dispositivo antes de probar una compilación debug.
 
 ### Restricción de la clave de API de Firebase
 

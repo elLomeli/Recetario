@@ -27,13 +27,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.recetario.R
 import com.example.recetario.core.ai.AiFailure
 import com.example.recetario.core.quota.LimitState
 import com.example.recetario.core.quota.domain.QuotaLimit
+import com.example.recetario.ui.theme.spacing
 import com.google.mlkit.vision.documentscanner.GmsDocumentScannerOptions
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanning
 import com.google.mlkit.vision.documentscanner.GmsDocumentScanningResult
@@ -72,13 +72,13 @@ fun TranscriptionPocScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(MaterialTheme.spacing.md),
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
     ) {
         Text(stringResource(R.string.poc_title), style = MaterialTheme.typography.headlineSmall)
         Text(stringResource(R.string.poc_model, state.modelName))
         Text(appCheckText(state.appCheckStatus))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs), verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
             Button(
                 enabled = !busy && activity != null,
                 onClick = {
@@ -106,7 +106,7 @@ fun TranscriptionPocScreen(
         state.elapsedSeconds?.let { Text(stringResource(R.string.poc_elapsed, it)) }
         state.parsed?.let { parsed ->
             Card(modifier = Modifier.fillMaxWidth()) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.padding(MaterialTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)) {
                     Text(parsed.title.orEmpty(), style = MaterialTheme.typography.titleLarge)
                     Text(stringResource(R.string.poc_parsed_meta, parsed.category.orEmpty(), parsed.servings ?: 0.0))
                     parsed.ingredients.forEach { Text(stringResource(R.string.poc_parsed_ingredient, it.originalText.orEmpty())) }
@@ -127,7 +127,7 @@ fun TranscriptionPocScreen(
 private fun GeminiLimitNotice(state: PocUiState) {
     val limit = state.geminiLimit as? LimitState.Reached ?: return
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = Modifier.padding(MaterialTheme.spacing.md), verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs)) {
             Text(stringResource(R.string.quota_gemini_daily_title), style = MaterialTheme.typography.titleMedium)
             val resetsAt = limit.resetsAt
             if (resetsAt == null) {

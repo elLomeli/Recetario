@@ -1,0 +1,45 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#26000000"
+        android:pathData="M22,106 A38,5 0 1,0 98,106 A38,5 0 1,0 22,106 Z" />
+    <path
+        android:fillColor="#3E9B2F"
+        android:pathData="M26,64 C26,44 44,34 60,42 C76,34 94,44 94,64 Z" />
+    <path
+        android:fillColor="#7CC66A"
+        android:pathData="M34,64 C36,50 46,46 54,52 C58,48 66,50 64,64 Z M70,64 C72,54 80,52 86,58 C88,60 88,62 88,64 Z" />
+    <path
+        android:fillColor="#E5391B"
+        android:pathData="M38,54 A8,8 0 1,0 54,54 A8,8 0 1,0 38,54 Z M65,50 A7,7 0 1,0 79,50 A7,7 0 1,0 65,50 Z" />
+    <path
+        android:fillColor="#F06A4F"
+        android:pathData="M41.5,54 A4.5,4.5 0 1,0 50.5,54 A4.5,4.5 0 1,0 41.5,54 Z M68,50 A4,4 0 1,0 76,50 A4,4 0 1,0 68,50 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M53,58 A7,7 0 1,0 67,58 A7,7 0 1,0 53,58 Z" />
+    <path
+        android:fillColor="#F5B800"
+        android:pathData="M56.5,58 A3.5,3.5 0 1,0 63.5,58 A3.5,3.5 0 1,0 56.5,58 Z M35.5,60 A2.5,2.5 0 1,0 40.5,60 A2.5,2.5 0 1,0 35.5,60 Z M81.5,60 A2.5,2.5 0 1,0 86.5,60 A2.5,2.5 0 1,0 81.5,60 Z" />
+    <path
+        android:fillColor="#E5391B"
+        android:pathData="M20,64 H100 C100,88 82,102 60,102 C38,102 20,88 20,64 Z" />
+    <path
+        android:fillColor="#A61B05"
+        android:pathData="M24,80 C30,94 44,102 60,102 C76,102 90,94 96,80 C86,88 74,92 60,92 C46,92 34,88 24,80 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M28,74 H92"
+        android:strokeColor="#FFF4DF"
+        android:strokeLineCap="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M18,64 H102"
+        android:strokeColor="#A61B05"
+        android:strokeLineCap="round"
+        android:strokeWidth="5" />
+</vector>

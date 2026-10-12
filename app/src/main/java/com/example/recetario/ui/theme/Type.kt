@@ -2,33 +2,39 @@ package com.example.recetario.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.sp
+import com.example.recetario.R
 
-// Set of Material typography styles to start with
-val Typography = Typography(
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp
-    )
-    /* Other default text styles to override
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 22.sp,
-        lineHeight = 28.sp,
-        letterSpacing = 0.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp
-    )
-    */
+val LoraFamily = FontFamily(Font(R.font.lora_semibold, FontWeight.SemiBold))
+
+val NunitoSansFamily = FontFamily(
+    Font(R.font.nunito_sans_regular, FontWeight.Normal),
+    Font(R.font.nunito_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.nunito_sans_bold, FontWeight.Bold),
+)
+
+private val defaults = Typography()
+
+private fun TextStyle.serif() = copy(fontFamily = LoraFamily, fontWeight = FontWeight.SemiBold)
+
+private fun TextStyle.sans(weight: FontWeight) = copy(fontFamily = NunitoSansFamily, fontWeight = weight)
+
+val RecetarioTypography = Typography(
+    displayLarge = defaults.displayLarge.serif(),
+    displayMedium = defaults.displayMedium.serif(),
+    displaySmall = defaults.displaySmall.serif(),
+    headlineLarge = defaults.headlineLarge.serif(),
+    headlineMedium = defaults.headlineMedium.serif(),
+    headlineSmall = defaults.headlineSmall.serif(),
+    titleLarge = defaults.titleLarge.serif(),
+    titleMedium = defaults.titleMedium.sans(FontWeight.SemiBold),
+    titleSmall = defaults.titleSmall.sans(FontWeight.SemiBold),
+    bodyLarge = defaults.bodyLarge.sans(FontWeight.Normal),
+    bodyMedium = defaults.bodyMedium.sans(FontWeight.Normal),
+    bodySmall = defaults.bodySmall.sans(FontWeight.Normal),
+    labelLarge = defaults.labelLarge.sans(FontWeight.SemiBold),
+    labelMedium = defaults.labelMedium.sans(FontWeight.SemiBold),
+    labelSmall = defaults.labelSmall.sans(FontWeight.SemiBold),
 )

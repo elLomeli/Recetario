@@ -1,10 +1,11 @@
 package com.example.recetario.core.ai
 
+import com.example.recetario.core.data.model.RecipeCategory
 import com.google.firebase.ai.type.Schema
 
 object TranscriptionSchema {
 
-    val categories: List<String> = listOf("desayuno", "comida", "cena", "postre", "bebida", "otro")
+    private val categories: List<String> = RecipeCategory.entries.map { it.key }
 
     val schema: Schema = Schema.obj(
         properties = mapOf(

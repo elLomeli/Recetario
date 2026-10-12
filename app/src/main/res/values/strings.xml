@@ -1,5 +1,28 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="app_name">Recetario</string>
+    <string name="category_breakfast">Desayuno</string>
+    <string name="category_lunch">Comida</string>
+    <string name="category_dinner">Cena</string>
+    <string name="category_dessert">Postre</string>
+    <string name="category_drink">Bebida</string>
+    <string name="category_other">Otro</string>
+    <string name="nav_recipes">Recetas</string>
+    <string name="nav_favorites">Favoritos</string>
+    <string name="nav_review">Por revisar</string>
+    <string name="nav_settings">Ajustes</string>
+    <string name="action_new_recipe">Nueva receta</string>
+    <string name="action_write">Escribir</string>
+    <string name="action_scan">Escanear</string>
+    <string name="offline_title">Sin conexión</string>
+    <string name="offline_body">Puedes seguir usando tus recetas. Los escaneos se leerán cuando vuelva la conexión.</string>
+    <string name="empty_recipes_message">Aún no tienes recetas guardadas.</string>
+    <string name="empty_recipes_action">Escanea tu primera receta</string>
+    <string name="minutes_short">%1$d min</string>
+    <plurals name="servings_count">
+        <item quantity="one">%1$d porción</item>
+        <item quantity="many">%1$d de porciones</item>
+        <item quantity="other">%1$d porciones</item>
+    </plurals>
     <string name="quota_gemini_daily_title">Por hoy se terminaron las lecturas gratuitas</string>
     <string name="quota_gemini_daily_body">No se perdió nada: tus escaneos quedan guardados y se leerán solos %1$s, cuando se reinicie la cuota gratuita de Gemini. Mientras tanto puedes seguir usando la app.</string>
     <string name="quota_reset_today">hoy a las %1$s</string>

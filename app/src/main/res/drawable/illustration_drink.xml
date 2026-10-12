@@ -1,0 +1,52 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M66,64 L80,8"
+        android:strokeColor="#E5391B"
+        android:strokeLineCap="round"
+        android:strokeWidth="6" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M70.5,46 L72.5,38 M74.5,30 L76.5,22"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="6" />
+    <path
+        android:fillColor="#F28A30"
+        android:pathData="M38.3,46 H81.7 L77.6,98 H42.4 Z" />
+    <path
+        android:fillColor="#FFB066"
+        android:pathData="M38.3,46 H81.7 L81.3,51 H38.7 Z" />
+    <path
+        android:fillColor="#80FFFFFF"
+        android:pathData="M46,58 H58 V70 H46 Z M62,66 H73 V77 H62 Z" />
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M50,84 A2,2 0 1,0 54,84 A2,2 0 1,0 50,84 Z M62.5,88 A1.5,1.5 0 1,0 65.5,88 A1.5,1.5 0 1,0 62.5,88 Z M56.5,78 A1.5,1.5 0 1,0 59.5,78 A1.5,1.5 0 1,0 56.5,78 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M36,28 H84 L78,100 H42 Z"
+        android:strokeColor="#3E9B2F"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M42,36 L46,92"
+        android:strokeColor="#66FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="3" />
+    <path
+        android:fillColor="#7CC66A"
+        android:pathData="M20,32 A14,14 0 1,0 48,32 A14,14 0 1,0 20,32 Z" />
+    <path
+        android:fillColor="#E9F7D9"
+        android:pathData="M23,32 A11,11 0 1,0 45,32 A11,11 0 1,0 23,32 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M34,22 V42 M24,32 H44 M27,25 L41,39 M41,25 L27,39"
+        android:strokeColor="#7CC66A"
+        android:strokeWidth="1.5" />
+</vector>
