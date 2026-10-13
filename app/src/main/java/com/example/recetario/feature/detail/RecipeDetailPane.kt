@@ -70,6 +70,7 @@ import com.example.recetario.core.data.model.SourceType
 import com.example.recetario.core.ui.EmptyState
 import com.example.recetario.core.ui.IndexCard
 import com.example.recetario.core.ui.Ornament
+import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.PhotoPrint
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RecipeImage
@@ -561,7 +562,7 @@ private val previewRecipe = RecipeDetail(
 @Composable
 private fun RecipeDetailPanePreview() {
     RecetarioTheme {
-        Surface {
+        PaperSurface {
             RecipeDetailPane(
                 state = RecipeDetailUiState.Content(previewRecipe),
                 showBack = true,
@@ -581,7 +582,7 @@ private fun RecipeDetailPanePreview() {
 @Composable
 private fun RecipeDetailPlaceholderPreview() {
     RecetarioTheme {
-        Surface {
+        PaperSurface {
             RecipeDetailPane(
                 state = RecipeDetailUiState.NoSelection,
                 showBack = false,

@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.recetario.R
 import com.example.recetario.core.ui.EmptyState
 import com.example.recetario.core.ui.IndexCard
+import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.SHORT_ANIMATION_MS
@@ -252,18 +253,20 @@ private fun StepIngredients(ingredients: List<String>, modifier: Modifier = Modi
 @Composable
 private fun CookingModePreview() {
     RecetarioTheme {
-        CookingModeContent(
-            state = CookingUiState.Content(
-                name = "Pastel de elote de la abuela Rosa",
-                steps = persistentListOf(
-                    CookingStep(
-                        "Licuar los elotes con la leche y el aceite hasta que quede una mezcla tersa.",
-                        persistentListOf("5 elotes desgranados", "1 lata de leche condensada", "1/2 taza de aceite"),
+        PaperSurface {
+            CookingModeContent(
+                state = CookingUiState.Content(
+                    name = "Pastel de elote de la abuela Rosa",
+                    steps = persistentListOf(
+                        CookingStep(
+                            "Licuar los elotes con la leche y el aceite hasta que quede una mezcla tersa.",
+                            persistentListOf("5 elotes desgranados", "1 lata de leche condensada", "1/2 taza de aceite"),
+                        ),
+                        CookingStep("Hornear a 180 °C por 50 minutos.", persistentListOf()),
                     ),
-                    CookingStep("Hornear a 180 °C por 50 minutos.", persistentListOf()),
                 ),
-            ),
-            onClose = {},
-        )
+                onClose = {},
+            )
+        }
     }
 }

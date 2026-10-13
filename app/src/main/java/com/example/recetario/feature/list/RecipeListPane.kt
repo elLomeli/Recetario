@@ -57,12 +57,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
@@ -79,6 +79,7 @@ import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.data.model.RecipeSort
 import com.example.recetario.core.data.model.SourceType
 import com.example.recetario.core.ui.EmptyState
+import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RecipeImage
 import com.example.recetario.core.ui.RedRule
@@ -542,7 +543,7 @@ private val previewCards = persistentListOf(
 @Composable
 private fun RecipeListPanePreview() {
     RecetarioTheme {
-        Surface {
+        PaperSurface {
             RecipeListPane(
                 state = RecipeListUiState(
                     query = "elote",
@@ -567,7 +568,7 @@ private fun RecipeListPanePreview() {
 @Composable
 private fun RecipeListPaneEmptyPreview() {
     RecetarioTheme {
-        Surface {
+        PaperSurface {
             RecipeListPane(
                 state = RecipeListUiState(favoritesTab = true, content = RecipeListContent.Empty),
                 selectedRecipeId = null,
