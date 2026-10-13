@@ -32,6 +32,7 @@
     <string name="sort_time">Por tiempo</string>
     <string name="sort_change">Cambiar orden</string>
     <string name="filter_favorites">Favoritas</string>
+    <string name="filter_all">Todas</string>
     <string name="source_manual">Capturadas</string>
     <string name="source_digitized">Digitalizadas</string>
     <string name="empty_favorites_message">Aún no tienes recetas favoritas. Toca el corazón de una receta para tenerla aquí.</string>
@@ -58,6 +59,7 @@
     <string name="detail_steps">Pasos</string>
     <string name="detail_notes">Notas</string>
     <string name="detail_origin">Receta de %1$s</string>
+    <string name="detail_signature">— Receta de %1$s</string>
     <string name="detail_scan">Escaneo original</string>
     <string name="detail_scan_page">Página %1$d de %2$d del escaneo original</string>
     <string name="action_back">Volver</string>

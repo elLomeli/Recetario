@@ -101,12 +101,12 @@ class RecipeListViewModelTest {
     }
 
     @Test
-    fun selectingTheSameCategoryAgainRemovesIt() = runTest {
+    fun theAllTabClearsTheCategory() = runTest {
         val viewModel = viewModel()
 
         viewModel.onCategorySelected(RecipeCategory.Drink)
         viewModel.uiState.first { it.filter.category == RecipeCategory.Drink }
-        viewModel.onCategorySelected(RecipeCategory.Drink)
+        viewModel.onCategorySelected(null)
 
         viewModel.uiState.first { it.filter.category == null }
         assertNull(preferences.preferences.first().lastFilter.category)

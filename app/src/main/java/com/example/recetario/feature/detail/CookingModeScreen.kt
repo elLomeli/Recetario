@@ -17,8 +17,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -32,10 +30,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,12 +45,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.recetario.R
 import com.example.recetario.core.ui.EmptyState
+import com.example.recetario.core.ui.IndexCard
 import com.example.recetario.core.ui.RecetarioPreviews
+import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.SHORT_ANIMATION_MS
 import com.example.recetario.feature.list.CenteredMessage
 import com.example.recetario.ui.theme.CookingIngredientTextStyle
 import com.example.recetario.ui.theme.CookingStepLargeTextStyle
 import com.example.recetario.ui.theme.CookingStepTextStyle
+import com.example.recetario.ui.theme.HandwrittenLargeNumberTextStyle
 import com.example.recetario.ui.theme.RecetarioTheme
 import com.example.recetario.ui.theme.spacing
 import kotlinx.collections.immutable.persistentListOf
@@ -71,7 +74,7 @@ fun CookingModeScreen(recipeId: Long, servings: Int?, onClose: () -> Unit) {
 
 @Composable
 fun CookingModeContent(state: CookingUiState, onClose: () -> Unit, modifier: Modifier = Modifier) {
-    Scaffold(modifier = modifier.keepScreenOn()) { padding ->
+    Scaffold(modifier = modifier.keepScreenOn(), containerColor = Color.Transparent) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
             Row(
                 modifier = Modifier.padding(horizontal = MaterialTheme.spacing.xs),
@@ -132,7 +135,7 @@ private fun CookingSteps(steps: List<CookingStep>, onFinish: () -> Unit) {
             )
         }
         HorizontalPager(state = pagerState, modifier = Modifier.weight(1f)) { page ->
-            CookingStepPage(step = steps[page])
+            CookingStepPage(step = steps[page], number = page + 1)
         }
         Row(
             modifier = Modifier.padding(MaterialTheme.spacing.md),
@@ -173,7 +176,7 @@ private fun CookingSteps(steps: List<CookingStep>, onFinish: () -> Unit) {
 }
 
 @Composable
-private fun CookingStepPage(step: CookingStep) {
+private fun CookingStepPage(step: CookingStep, number: Int) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         if (maxWidth >= SideBySideMinWidth) {
             Row(
@@ -183,7 +186,7 @@ private fun CookingStepPage(step: CookingStep) {
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xl),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                StepText(step.text, Modifier.weight(1f))
+                StepText(step.text, number, Modifier.weight(1f))
                 if (step.ingredients.isNotEmpty()) {
                     StepIngredients(step.ingredients, Modifier.weight(INGREDIENTS_WEIGHT))
                 }
@@ -196,6 +199,7 @@ private fun CookingStepPage(step: CookingStep) {
                     .padding(MaterialTheme.spacing.md),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg, Alignment.CenterVertically),
             ) {
+                StepNumber(number)
                 Text(step.text, style = CookingStepTextStyle)
                 if (step.ingredients.isNotEmpty()) StepIngredients(step.ingredients)
             }
@@ -204,14 +208,25 @@ private fun CookingStepPage(step: CookingStep) {
 }
 
 @Composable
-private fun StepText(text: String, modifier: Modifier = Modifier) {
+private fun StepNumber(number: Int) {
+    Text(
+        text = number.toString(),
+        style = HandwrittenLargeNumberTextStyle,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.clearAndSetSemantics {},
+    )
+}
+
+@Composable
+private fun StepText(text: String, number: Int, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier = modifier) {
         Column(
             modifier = Modifier
                 .verticalScroll(rememberScrollState())
                 .heightIn(min = maxHeight),
-            verticalArrangement = Arrangement.Center,
+            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm, Alignment.CenterVertically),
         ) {
+            StepNumber(number)
             Text(text, style = CookingStepLargeTextStyle)
         }
     }
@@ -219,22 +234,16 @@ private fun StepText(text: String, modifier: Modifier = Modifier) {
 
 @Composable
 private fun StepIngredients(ingredients: List<String>, modifier: Modifier = Modifier) {
-    Card(
-        modifier = modifier,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer),
-    ) {
-        Column(
-            modifier = Modifier
-                .verticalScroll(rememberScrollState())
-                .padding(MaterialTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-        ) {
-            Text(
-                text = stringResource(R.string.cooking_ingredients),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.semantics { heading() },
-            )
-            ingredients.forEach { Text("• $it", style = CookingIngredientTextStyle) }
+    IndexCard(title = stringResource(R.string.cooking_ingredients), modifier = modifier) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+            ingredients.forEach { ingredient ->
+                Text(
+                    text = ingredient,
+                    style = CookingIngredientTextStyle,
+                    modifier = Modifier.padding(vertical = MaterialTheme.spacing.xs),
+                )
+                RuledLine()
+            }
         }
     }
 }

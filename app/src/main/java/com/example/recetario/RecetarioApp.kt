@@ -5,6 +5,7 @@ import androidx.annotation.StringRes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
@@ -12,6 +13,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavController
@@ -22,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
+import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.debug.DebugToolsButton
 import com.example.recetario.feature.detail.CookingModeScreen
 import com.example.recetario.feature.list.RecipesScreen
@@ -58,41 +61,44 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
         NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfoV2())
     }
     val openCooking = { recipeId: Long, servings: Int? -> navController.navigate(CookingRoute(recipeId, servings)) }
-    NavigationSuiteScaffold(
-        navigationItems = {
-            TopLevelDestination.entries.forEach { topLevel ->
-                val selected = destination?.hasRoute(topLevel.route::class) == true
-                NavigationSuiteItem(
-                    selected = selected,
-                    onClick = { navController.navigateToTopLevel(topLevel.route) },
-                    icon = {
-                        Icon(
-                            painter = painterResource(if (selected) topLevel.selectedIcon else topLevel.icon),
-                            contentDescription = null,
-                        )
-                    },
-                    label = { Text(stringResource(topLevel.label)) },
-                    navigationSuiteType = suiteType,
-                )
-            }
-        },
-        navigationSuiteType = suiteType,
-        modifier = modifier,
-    ) {
-        NavHost(navController = navController, startDestination = RecipesRoute) {
-            composable<RecipesRoute> {
-                RecipesScreen(favoritesTab = false, onCook = openCooking, headerAction = { DebugToolsButton() })
-            }
-            composable<FavoritesRoute> {
-                RecipesScreen(favoritesTab = true, onCook = openCooking)
-            }
-            composable<CookingRoute> { entry ->
-                val route = entry.toRoute<CookingRoute>()
-                CookingModeScreen(
-                    recipeId = route.recipeId,
-                    servings = route.servings,
-                    onClose = { navController.popBackStack() },
-                )
+    PaperSurface(modifier = modifier) {
+        NavigationSuiteScaffold(
+            navigationItems = {
+                TopLevelDestination.entries.forEach { topLevel ->
+                    val selected = destination?.hasRoute(topLevel.route::class) == true
+                    NavigationSuiteItem(
+                        selected = selected,
+                        onClick = { navController.navigateToTopLevel(topLevel.route) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(if (selected) topLevel.selectedIcon else topLevel.icon),
+                                contentDescription = null,
+                            )
+                        },
+                        label = { Text(stringResource(topLevel.label)) },
+                        navigationSuiteType = suiteType,
+                    )
+                }
+            },
+            navigationSuiteType = suiteType,
+            navigationSuiteColors = NavigationSuiteDefaults.colors(navigationRailContainerColor = Color.Transparent),
+            containerColor = Color.Transparent,
+        ) {
+            NavHost(navController = navController, startDestination = RecipesRoute) {
+                composable<RecipesRoute> {
+                    RecipesScreen(favoritesTab = false, onCook = openCooking, headerAction = { DebugToolsButton() })
+                }
+                composable<FavoritesRoute> {
+                    RecipesScreen(favoritesTab = true, onCook = openCooking)
+                }
+                composable<CookingRoute> { entry ->
+                    val route = entry.toRoute<CookingRoute>()
+                    CookingModeScreen(
+                        recipeId = route.recipeId,
+                        servings = route.servings,
+                        onClose = { navController.popBackStack() },
+                    )
+                }
             }
         }
     }

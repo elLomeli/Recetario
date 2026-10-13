@@ -105,9 +105,7 @@ class RecipeListViewModel @AssistedInject constructor(
         query.value = value.take(MAX_QUERY_LENGTH)
     }
 
-    fun onCategorySelected(category: RecipeCategory) = updateFilter {
-        it.copy(category = category.takeIf { selected -> selected != it.category })
-    }
+    fun onCategorySelected(category: RecipeCategory?) = updateFilter { it.copy(category = category) }
 
     fun onSourceTypeSelected(sourceType: SourceType) = updateFilter {
         it.copy(sourceType = sourceType.takeIf { selected -> selected != it.sourceType })

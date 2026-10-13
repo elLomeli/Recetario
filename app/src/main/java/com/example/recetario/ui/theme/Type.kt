@@ -22,6 +22,21 @@ private fun TextStyle.serif() = copy(fontFamily = LoraFamily, fontWeight = FontW
 
 private fun TextStyle.sans(weight: FontWeight) = copy(fontFamily = NunitoSansFamily, fontWeight = weight)
 
+val CaveatFamily = FontFamily(Font(R.font.caveat_semibold, FontWeight.SemiBold))
+
+val HandwrittenTextStyle = TextStyle(
+    fontFamily = CaveatFamily,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 24.sp,
+    lineHeight = 30.sp,
+)
+
+val HandwrittenSignatureTextStyle = HandwrittenTextStyle.copy(fontSize = 30.sp, lineHeight = 36.sp)
+
+val HandwrittenNumberTextStyle = HandwrittenTextStyle.copy(fontSize = 36.sp, lineHeight = 36.sp)
+
+val HandwrittenLargeNumberTextStyle = HandwrittenTextStyle.copy(fontSize = 72.sp, lineHeight = 72.sp)
+
 val CookingStepTextStyle = TextStyle(
     fontFamily = NunitoSansFamily,
     fontWeight = FontWeight.Normal,

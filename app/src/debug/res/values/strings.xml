@@ -22,6 +22,11 @@
     <string name="catalog_section_controls">Controles</string>
     <string name="catalog_section_icons">Íconos</string>
     <string name="catalog_section_illustrations">Ilustraciones por categoría</string>
+    <string name="catalog_section_recipe_book">Estilo de recetario</string>
+    <string name="catalog_sample_ingredient_one">5 elotes desgranados</string>
+    <string name="catalog_sample_ingredient_two">1 lata de leche condensada</string>
+    <string name="catalog_sample_note">Queda más rico con elote tierno.</string>
+    <string name="catalog_sample_origin">la abuela Rosa</string>
     <string name="catalog_section_uncertain">Texto dudoso de un escaneo</string>
     <string name="catalog_sample_recipe">Pastel de elote de la abuela</string>
     <string name="catalog_sample_text">Licuar los elotes con la leche y el aceite hasta que quede una mezcla tersa.</string>

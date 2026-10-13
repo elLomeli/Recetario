@@ -5,7 +5,7 @@ import android.content.Intent
 import android.content.res.Resources
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +33,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -47,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
@@ -67,22 +68,31 @@ import com.example.recetario.core.data.domain.RecipeValidator
 import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.data.model.SourceType
 import com.example.recetario.core.ui.EmptyState
+import com.example.recetario.core.ui.IndexCard
+import com.example.recetario.core.ui.Ornament
+import com.example.recetario.core.ui.PhotoPrint
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RecipeImage
+import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.formatMinutes
 import com.example.recetario.core.ui.labelRes
 import com.example.recetario.feature.list.CenteredMessage
 import com.example.recetario.feature.list.FavoriteToggle
+import com.example.recetario.ui.theme.HandwrittenNumberTextStyle
+import com.example.recetario.ui.theme.HandwrittenSignatureTextStyle
+import com.example.recetario.ui.theme.HandwrittenTextStyle
 import com.example.recetario.ui.theme.RecetarioTheme
 import com.example.recetario.ui.theme.spacing
 import kotlinx.collections.immutable.persistentListOf
 
-private const val HEADER_IMAGE_RATIO = 16f / 9f
-private const val HEADER_MAX_HEIGHT_FRACTION = 0.4f
+private const val PHOTO_RATIO = 4f / 3f
 private const val SCAN_THUMBNAIL_RATIO = 3f / 4f
 private const val STEPS_WEIGHT = 1.4f
+private const val TIME_SEPARATOR = " · "
 private val TwoColumnMinWidth = 600.dp
+private val PageMaxWidth = 880.dp
 private val ScanThumbnailHeight = 160.dp
+private val LabelBorderWidth = 1.dp
 
 @Composable
 fun RecipeDetailPane(
@@ -147,72 +157,81 @@ private fun RecipeDetailContent(
     val resources = LocalResources.current
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val twoColumns = maxWidth >= TwoColumnMinWidth
-        val headerHeight = minOf(maxWidth / HEADER_IMAGE_RATIO, maxHeight * HEADER_MAX_HEIGHT_FRACTION)
-        Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-            Box {
-                RecipeImage(
-                    image = recipe.image,
-                    category = recipe.category,
-                    recipeId = recipe.id,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(headerHeight),
-                )
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState()),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MaterialTheme.spacing.xs, vertical = MaterialTheme.spacing.xxs),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (showBack) {
-                    FilledTonalIconButton(
-                        onClick = onBack,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(MaterialTheme.spacing.xs),
-                    ) {
+                    IconButton(onClick = onBack) {
                         Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.action_back))
                     }
                 }
-                FavoriteToggle(
-                    favorite = recipe.favorite,
-                    onToggle = onFavoriteToggled,
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(MaterialTheme.spacing.xs),
-                )
+                Spacer(Modifier.weight(1f))
+                FavoriteToggle(favorite = recipe.favorite, onToggle = onFavoriteToggled)
             }
             Column(
-                modifier = Modifier.padding(MaterialTheme.spacing.md),
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .widthIn(max = PageMaxWidth)
+                    .padding(start = MaterialTheme.spacing.lg, end = MaterialTheme.spacing.lg, bottom = MaterialTheme.spacing.xl),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
             ) {
-                Summary(recipe = recipe)
-                Actions(
-                    onCook = { onCook(recipe) },
-                    onShare = { shareRecipe(context, resources, recipe) },
-                    onDelete = { confirmingDelete = true },
-                )
-                if (recipe.servings != null) {
-                    ServingsSelector(
-                        servings = recipe.servings,
-                        scaled = recipe.servings != recipe.originalServings,
-                        onIncrease = onIncreaseServings,
-                        onDecrease = onDecreaseServings,
+                PageHeader(recipe = recipe)
+                val photo = @Composable { photoModifier: Modifier -> RecipePhoto(recipe, photoModifier) }
+                val controls = @Composable {
+                    if (recipe.servings != null) {
+                        ServingsSelector(
+                            servings = recipe.servings,
+                            scaled = recipe.servings != recipe.originalServings,
+                            onIncrease = onIncreaseServings,
+                            onDecrease = onDecreaseServings,
+                        )
+                    }
+                    Actions(
+                        onCook = { onCook(recipe) },
+                        onShare = { shareRecipe(context, resources, recipe) },
+                        onDelete = { confirmingDelete = true },
                     )
                 }
                 if (twoColumns) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
+                        photo(Modifier.weight(1f))
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
+                        ) {
+                            controls()
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg)) {
                         Ingredients(recipe, onIngredientToggled, Modifier.weight(1f))
                         Steps(recipe, Modifier.weight(STEPS_WEIGHT))
                     }
                 } else {
+                    photo(Modifier.fillMaxWidth())
+                    controls()
                     Ingredients(recipe, onIngredientToggled)
                     Steps(recipe)
                 }
                 if (recipe.notes.isNotBlank()) {
                     Section(R.string.detail_notes) {
-                        Text(recipe.notes, style = MaterialTheme.typography.bodyLarge)
+                        Text(recipe.notes, style = HandwrittenTextStyle)
                     }
                 }
                 if (recipe.origin.isNotBlank()) {
                     Text(
-                        text = stringResource(R.string.detail_origin, recipe.origin),
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = stringResource(R.string.detail_signature, recipe.origin),
+                        style = HandwrittenSignatureTextStyle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End,
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
                 if (recipe.scanPages.isNotEmpty()) {
@@ -248,25 +267,32 @@ private fun RecipeDetailContent(
 }
 
 @Composable
-private fun Summary(recipe: RecipeDetail) {
+private fun PageHeader(recipe: RecipeDetail) {
     val resources = LocalResources.current
-    Column(verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm)) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+    ) {
         Text(
             text = recipe.name,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.headlineLarge,
+            textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
+        Ornament()
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            recipe.totalMinutes?.let { InfoChip(R.drawable.ic_schedule, formatMinutes(resources, it)) }
+            InfoLabel(R.drawable.ic_menu_book, stringResource(recipe.category.labelRes))
+            recipe.totalMinutes?.let { InfoLabel(R.drawable.ic_schedule, formatMinutes(resources, it)) }
             recipe.originalServings?.let {
-                InfoChip(R.drawable.ic_restaurant, pluralStringResource(R.plurals.servings_count, it, it))
+                InfoLabel(R.drawable.ic_restaurant, pluralStringResource(R.plurals.servings_count, it, it))
             }
-            InfoChip(R.drawable.ic_menu_book, stringResource(recipe.category.labelRes))
             if (recipe.sourceType == SourceType.Digitized) {
-                InfoChip(R.drawable.ic_document_scanner, stringResource(R.string.detail_digitized))
+                InfoLabel(R.drawable.ic_document_scanner, stringResource(R.string.detail_digitized))
             }
         }
         val times = listOfNotNull(
@@ -278,16 +304,19 @@ private fun Summary(recipe: RecipeDetail) {
                 text = times.joinToString(TIME_SEPARATOR),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
             )
         }
     }
 }
 
-private const val TIME_SEPARATOR = " · "
-
 @Composable
-private fun InfoChip(@DrawableRes icon: Int, text: String) {
-    Surface(shape = CircleShape, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+private fun InfoLabel(@DrawableRes icon: Int, text: String) {
+    Surface(
+        shape = CircleShape,
+        color = Color.Transparent,
+        border = BorderStroke(LabelBorderWidth, MaterialTheme.colorScheme.outlineVariant),
+    ) {
         Row(
             modifier = Modifier.padding(horizontal = MaterialTheme.spacing.sm, vertical = MaterialTheme.spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
@@ -296,6 +325,20 @@ private fun InfoChip(@DrawableRes icon: Int, text: String) {
             Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(text, style = MaterialTheme.typography.labelLarge)
         }
+    }
+}
+
+@Composable
+private fun RecipePhoto(recipe: RecipeDetail, modifier: Modifier = Modifier) {
+    PhotoPrint(modifier = modifier) {
+        RecipeImage(
+            image = recipe.image,
+            category = recipe.category,
+            recipeId = recipe.id,
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(PHOTO_RATIO),
+        )
     }
 }
 
@@ -366,32 +409,30 @@ private fun Section(@StringRes title: Int, modifier: Modifier = Modifier, conten
 @Composable
 private fun Ingredients(recipe: RecipeDetail, onToggle: (Int) -> Unit, modifier: Modifier = Modifier) {
     if (recipe.ingredients.isEmpty()) return
-    Section(R.string.detail_ingredients, modifier) {
-        Column {
-            recipe.ingredients.forEachIndexed { index, line ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = MaterialTheme.spacing.xxl)
-                        .clip(MaterialTheme.shapes.medium)
-                        .toggleable(value = line.checked, role = Role.Checkbox, onValueChange = { onToggle(index) })
-                        .padding(horizontal = MaterialTheme.spacing.xxs),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
-                ) {
-                    Checkbox(checked = line.checked, onCheckedChange = null)
-                    Text(
-                        text = line.text,
-                        style = MaterialTheme.typography.bodyLarge,
-                        textDecoration = if (line.checked) TextDecoration.LineThrough else null,
-                        color = if (line.checked) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
-                    )
-                }
+    IndexCard(title = stringResource(R.string.detail_ingredients), modifier = modifier) {
+        recipe.ingredients.forEachIndexed { index, line ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = MaterialTheme.spacing.xxl)
+                    .clip(MaterialTheme.shapes.extraSmall)
+                    .toggleable(value = line.checked, role = Role.Checkbox, onValueChange = { onToggle(index) }),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+            ) {
+                Checkbox(checked = line.checked, onCheckedChange = null)
+                Text(
+                    text = line.text,
+                    style = MaterialTheme.typography.bodyLarge,
+                    textDecoration = if (line.checked) TextDecoration.LineThrough else null,
+                    color = if (line.checked) {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
             }
+            RuledLine()
         }
     }
 }
@@ -406,19 +447,22 @@ private fun Steps(recipe: RecipeDetail, modifier: Modifier = Modifier) {
                     modifier = Modifier.semantics(mergeDescendants = true) {},
                     horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                 ) {
-                    Box(
+                    Text(
+                        text = (index + 1).toString(),
+                        style = HandwrittenNumberTextStyle,
+                        color = MaterialTheme.colorScheme.primary,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier
-                            .defaultMinSize(minWidth = MaterialTheme.spacing.xl, minHeight = MaterialTheme.spacing.xl)
-                            .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = (index + 1).toString(),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                        )
-                    }
-                    Text(step, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            .alignByBaseline()
+                            .widthIn(min = MaterialTheme.spacing.xl),
+                    )
+                    Text(
+                        text = step,
+                        style = MaterialTheme.typography.bodyLarge,
+                        modifier = Modifier
+                            .alignByBaseline()
+                            .weight(1f),
+                    )
                 }
             }
         }
@@ -430,20 +474,19 @@ private fun ScanThumbnails(recipe: RecipeDetail, onOpen: (Int) -> Unit) {
     Section(R.string.detail_scan) {
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
         ) {
             recipe.scanPages.forEachIndexed { index, page ->
-                AsyncImage(
-                    model = page,
-                    contentDescription = stringResource(R.string.detail_scan_page, index + 1, recipe.scanPages.size),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .height(ScanThumbnailHeight)
-                        .aspectRatio(SCAN_THUMBNAIL_RATIO)
-                        .clip(MaterialTheme.shapes.medium)
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                        .clickable { onOpen(index) },
-                )
+                PhotoPrint(modifier = Modifier.clickable { onOpen(index) }) {
+                    AsyncImage(
+                        model = page,
+                        contentDescription = stringResource(R.string.detail_scan_page, index + 1, recipe.scanPages.size),
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .height(ScanThumbnailHeight)
+                            .aspectRatio(SCAN_THUMBNAIL_RATIO),
+                    )
+                }
             }
         }
     }

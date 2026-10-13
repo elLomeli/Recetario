@@ -36,7 +36,6 @@ import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -47,7 +46,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Snackbar
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,16 +69,27 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.recetario.R
 import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.ui.CategoryArt
+import com.example.recetario.core.ui.IndexCard
+import com.example.recetario.core.ui.Ornament
+import com.example.recetario.core.ui.PaperSurface
+import com.example.recetario.core.ui.PhotoPrint
+import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.EmptyState
 import com.example.recetario.core.ui.InfoBanner
 import com.example.recetario.core.ui.RecetarioPreviews
+import com.example.recetario.feature.list.CategoryTabs
+import com.example.recetario.feature.list.RecipeCard
+import com.example.recetario.feature.list.RecipeCardItem
 import com.example.recetario.core.ui.labelRes
+import com.example.recetario.ui.theme.HandwrittenNumberTextStyle
+import com.example.recetario.ui.theme.HandwrittenSignatureTextStyle
+import com.example.recetario.ui.theme.HandwrittenTextStyle
 import com.example.recetario.ui.theme.RecetarioTheme
 import com.example.recetario.ui.theme.spacing
 import java.time.LocalTime
@@ -139,7 +148,7 @@ private fun DesignCatalog(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    PaperSurface(modifier = modifier.fillMaxSize()) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(CatalogColumnMinWidth),
             contentPadding = PaddingValues(MaterialTheme.spacing.md),
@@ -152,6 +161,7 @@ private fun DesignCatalog(
             item { CatalogSection(R.string.catalog_section_colors) { ColorsSample() } }
             item { CatalogSection(R.string.catalog_section_typography) { TypographySample() } }
             item { CatalogSection(R.string.catalog_section_card) { RecipeCardSample() } }
+            item { CatalogSection(R.string.catalog_section_recipe_book) { RecipeBookSample() } }
             item { CatalogSection(R.string.catalog_section_buttons) { ButtonsSample() } }
             item { CatalogSection(R.string.catalog_section_chips) { ChipsSample() } }
             item { CatalogSection(R.string.catalog_section_fields) { FieldsSample() } }
@@ -283,52 +293,70 @@ private fun TypographySample() {
 
 @Composable
 private fun RecipeCardSample() {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Box {
+    RecipeCardItem(
+        card = RecipeCard(
+            id = 0,
+            name = stringResource(R.string.catalog_sample_recipe),
+            category = RecipeCategory.Dessert,
+            totalMinutes = SAMPLE_MINUTES,
+            servings = SAMPLE_SERVINGS,
+            image = null,
+            favorite = true,
+        ),
+        selected = false,
+        onClick = {},
+        onFavoriteToggled = {},
+    )
+}
+
+@Composable
+private fun RecipeBookSample() {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+    ) {
+        Text(
+            stringResource(R.string.catalog_sample_recipe),
+            style = MaterialTheme.typography.headlineMedium,
+        )
+        Ornament()
+        PhotoPrint {
             CategoryArt(
                 category = RecipeCategory.Dessert,
                 modifier = Modifier
                     .fillMaxWidth()
                     .aspectRatio(CARD_IMAGE_RATIO),
             )
-            IconButton(onClick = {}, modifier = Modifier.align(Alignment.TopEnd)) {
-                Icon(
-                    painterResource(R.drawable.ic_favorite_filled),
-                    contentDescription = stringResource(R.string.catalog_favorites),
-                    tint = MaterialTheme.colorScheme.primary,
+        }
+        IndexCard(title = stringResource(R.string.detail_ingredients), modifier = Modifier.fillMaxWidth()) {
+            listOf(R.string.catalog_sample_ingredient_one, R.string.catalog_sample_ingredient_two).forEach {
+                Text(
+                    stringResource(it),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.padding(vertical = MaterialTheme.spacing.sm),
                 )
+                RuledLine()
             }
         }
-        Column(
-            modifier = Modifier.padding(MaterialTheme.spacing.md),
-            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
         ) {
-            Text(
-                stringResource(R.string.catalog_sample_recipe),
-                style = MaterialTheme.typography.titleLarge,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md)) {
-                Metadata(R.drawable.ic_schedule, stringResource(R.string.minutes_short, SAMPLE_MINUTES))
-                Metadata(
-                    R.drawable.ic_restaurant,
-                    pluralStringResource(R.plurals.servings_count, SAMPLE_SERVINGS, SAMPLE_SERVINGS),
-                )
-                Metadata(R.drawable.ic_menu_book, stringResource(RecipeCategory.Dessert.labelRes))
-            }
+            Text("1", style = HandwrittenNumberTextStyle, color = MaterialTheme.colorScheme.primary)
+            Text(stringResource(R.string.catalog_sample_text), style = MaterialTheme.typography.bodyLarge)
         }
-    }
-}
-
-@Composable
-private fun Metadata(@DrawableRes icon: Int, text: String) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
-    ) {
-        Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            stringResource(R.string.catalog_sample_note),
+            style = HandwrittenTextStyle,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        Text(
+            stringResource(R.string.detail_signature, stringResource(R.string.catalog_sample_origin)),
+            style = HandwrittenSignatureTextStyle,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.End,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
@@ -362,26 +390,15 @@ private fun IconAndText(@DrawableRes icon: Int, @StringRes text: Int) {
 
 @Composable
 private fun ChipsSample() {
-    var selected by rememberSaveable { mutableStateOf(RecipeCategory.Dessert) }
+    var selected by rememberSaveable { mutableStateOf<RecipeCategory?>(RecipeCategory.Dessert) }
     var favorites by rememberSaveable { mutableStateOf(true) }
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
-    ) {
-        FilterChip(
-            selected = favorites,
-            onClick = { favorites = !favorites },
-            label = { Text(stringResource(R.string.catalog_favorites)) },
-            leadingIcon = { Icon(painterResource(R.drawable.ic_favorite), contentDescription = null) },
-        )
-        RecipeCategory.entries.forEach { category ->
-            FilterChip(
-                selected = category == selected,
-                onClick = { selected = category },
-                label = { Text(stringResource(category.labelRes)) },
-            )
-        }
-    }
+    FilterChip(
+        selected = favorites,
+        onClick = { favorites = !favorites },
+        label = { Text(stringResource(R.string.catalog_favorites)) },
+        leadingIcon = { Icon(painterResource(R.drawable.ic_favorite), contentDescription = null) },
+    )
+    CategoryTabs(selected = selected, onSelect = { selected = it })
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
         AssistChip(
             onClick = {},

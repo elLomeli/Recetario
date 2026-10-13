@@ -3,6 +3,7 @@ package com.example.recetario.feature.list
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,12 +17,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +35,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -50,6 +54,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalFocusManager
@@ -57,9 +62,13 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
@@ -72,9 +81,14 @@ import com.example.recetario.core.data.model.SourceType
 import com.example.recetario.core.ui.EmptyState
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RecipeImage
+import com.example.recetario.core.ui.RedRule
+import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.SHORT_ANIMATION_MS
+import com.example.recetario.core.ui.cardStock
+import com.example.recetario.core.ui.containerColor
 import com.example.recetario.core.ui.formatMinutes
 import com.example.recetario.core.ui.labelRes
+import com.example.recetario.core.ui.onContainerColor
 import com.example.recetario.ui.theme.RecetarioTheme
 import com.example.recetario.ui.theme.spacing
 import kotlinx.collections.immutable.persistentListOf
@@ -83,6 +97,13 @@ private const val CARD_IMAGE_RATIO = 4f / 3f
 private const val RECIPE_CONTENT_TYPE = "recipe"
 private const val KEEP_AT_TOP_ITEMS = 4
 private val MinCardWidth = 200.dp
+private val CardElevation = 2.dp
+private val SelectedBorderWidth = 2.dp
+private val PhotoShape = RoundedCornerShape(14.dp)
+private val TabShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
+private val TabRise = 6.dp
+private val TabElevation = 3.dp
+private val BoxEdgeThickness = 1.dp
 private val RecipeGridCells: GridCells = ClampedGridCells(MinCardWidth, 2..4)
 
 private class ClampedGridCells(private val minCellWidth: Dp, private val columns: IntRange) : GridCells {
@@ -113,7 +134,7 @@ fun RecipeListPane(
     state: RecipeListUiState,
     selectedRecipeId: Long?,
     onQueryChange: (String) -> Unit,
-    onCategorySelected: (RecipeCategory) -> Unit,
+    onCategorySelected: (RecipeCategory?) -> Unit,
     onSourceTypeSelected: (SourceType) -> Unit,
     onFavoritesOnlyToggled: () -> Unit,
     onSortSelected: (RecipeSort) -> Unit,
@@ -145,10 +166,14 @@ fun RecipeListPane(
         }
         FilterChips(
             state = state,
-            onCategorySelected = onCategorySelected,
             onSourceTypeSelected = onSourceTypeSelected,
             onFavoritesOnlyToggled = onFavoritesOnlyToggled,
             onSortSelected = onSortSelected,
+        )
+        CategoryTabs(
+            selected = state.filter.category,
+            onSelect = onCategorySelected,
+            modifier = Modifier.padding(top = MaterialTheme.spacing.sm),
         )
         when (val content = state.content) {
             RecipeListContent.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -229,7 +254,6 @@ private fun SearchField(
 @Composable
 private fun FilterChips(
     state: RecipeListUiState,
-    onCategorySelected: (RecipeCategory) -> Unit,
     onSourceTypeSelected: (SourceType) -> Unit,
     onFavoritesOnlyToggled: () -> Unit,
     onSortSelected: (RecipeSort) -> Unit,
@@ -256,13 +280,6 @@ private fun FilterChips(
                         contentDescription = null,
                     )
                 },
-            )
-        }
-        RecipeCategory.entries.forEach { category ->
-            FilterChip(
-                selected = state.filter.category == category,
-                onClick = { onCategorySelected(category) },
-                label = { Text(stringResource(category.labelRes)) },
             )
         }
         SourceType.entries.forEach { sourceType ->
@@ -345,6 +362,62 @@ private fun RecipeGrid(
 }
 
 @Composable
+fun CategoryTabs(selected: RecipeCategory?, onSelect: (RecipeCategory?) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = MaterialTheme.spacing.md),
+            horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            CategoryTab(
+                label = stringResource(R.string.filter_all),
+                container = MaterialTheme.colorScheme.surfaceContainerHighest,
+                content = MaterialTheme.colorScheme.onSurface,
+                selected = selected == null,
+                onClick = { onSelect(null) },
+            )
+            RecipeCategory.entries.forEach { category ->
+                CategoryTab(
+                    label = stringResource(category.labelRes),
+                    container = category.containerColor,
+                    content = category.onContainerColor,
+                    selected = selected == category,
+                    onClick = { onSelect(category) },
+                )
+            }
+        }
+        HorizontalDivider(thickness = BoxEdgeThickness, color = MaterialTheme.colorScheme.outline)
+    }
+}
+
+@Composable
+private fun CategoryTab(label: String, container: Color, content: Color, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        selected = selected,
+        onClick = onClick,
+        shape = TabShape,
+        color = container,
+        contentColor = content,
+        shadowElevation = if (selected) TabElevation else 0.dp,
+        modifier = Modifier.semantics { role = Role.Tab },
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            fontWeight = if (selected) FontWeight.Bold else null,
+            modifier = Modifier
+                .padding(bottom = if (selected) TabRise else 0.dp)
+                .heightIn(min = MaterialTheme.spacing.xxl)
+                .padding(horizontal = MaterialTheme.spacing.md)
+                .wrapContentHeight(),
+        )
+    }
+}
+
+@Composable
 fun RecipeCardItem(
     card: RecipeCard,
     selected: Boolean,
@@ -355,21 +428,27 @@ fun RecipeCardItem(
     val resources = LocalResources.current
     Card(
         onClick = onClick,
-        colors = if (selected) {
-            CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-        } else {
-            CardDefaults.cardColors()
-        },
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.cardStock),
+        elevation = CardDefaults.cardElevation(defaultElevation = CardElevation),
+        border = if (selected) BorderStroke(SelectedBorderWidth, MaterialTheme.colorScheme.primary) else null,
         modifier = modifier.semantics { this.selected = selected },
     ) {
-        Box {
+        Box(
+            modifier = Modifier.padding(
+                start = MaterialTheme.spacing.xs,
+                end = MaterialTheme.spacing.xs,
+                top = MaterialTheme.spacing.xs,
+            ),
+        ) {
             RecipeImage(
                 image = card.image,
                 category = card.category,
                 recipeId = card.id,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(CARD_IMAGE_RATIO),
+                    .aspectRatio(CARD_IMAGE_RATIO)
+                    .clip(PhotoShape),
             )
             FavoriteToggle(
                 favorite = card.favorite,
@@ -380,7 +459,7 @@ fun RecipeCardItem(
             )
         }
         Column(
-            modifier = Modifier.padding(MaterialTheme.spacing.md),
+            modifier = Modifier.padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.sm),
             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
         ) {
             Text(
@@ -389,6 +468,7 @@ fun RecipeCardItem(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
+            RedRule()
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xxs),
@@ -399,6 +479,7 @@ fun RecipeCardItem(
                 }
                 Metadata(R.drawable.ic_menu_book, stringResource(card.category.labelRes))
             }
+            RuledLine()
         }
     }
 }

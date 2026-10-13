@@ -49,6 +49,15 @@ val RecipeCategory.containerColor: Color
         RecipeCategory.Dinner, RecipeCategory.Dessert -> MaterialTheme.colorScheme.primaryContainer
     }
 
+val RecipeCategory.onContainerColor: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = when (this) {
+        RecipeCategory.Breakfast, RecipeCategory.Drink -> MaterialTheme.colorScheme.onTertiaryContainer
+        RecipeCategory.Lunch, RecipeCategory.Other -> MaterialTheme.colorScheme.onSecondaryContainer
+        RecipeCategory.Dinner, RecipeCategory.Dessert -> MaterialTheme.colorScheme.onPrimaryContainer
+    }
+
 @Composable
 fun CategoryArt(category: RecipeCategory, modifier: Modifier = Modifier) {
     Box(modifier = modifier.background(category.containerColor), contentAlignment = Alignment.Center) {
