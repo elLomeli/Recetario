@@ -5,6 +5,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.example.recetario.R
 
 val LoraFamily = FontFamily(Font(R.font.lora_semibold, FontWeight.SemiBold))
@@ -20,6 +21,27 @@ private val defaults = Typography()
 private fun TextStyle.serif() = copy(fontFamily = LoraFamily, fontWeight = FontWeight.SemiBold)
 
 private fun TextStyle.sans(weight: FontWeight) = copy(fontFamily = NunitoSansFamily, fontWeight = weight)
+
+val CookingStepTextStyle = TextStyle(
+    fontFamily = NunitoSansFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 28.sp,
+    lineHeight = 40.sp,
+)
+
+val CookingStepLargeTextStyle = TextStyle(
+    fontFamily = NunitoSansFamily,
+    fontWeight = FontWeight.Normal,
+    fontSize = 36.sp,
+    lineHeight = 50.sp,
+)
+
+val CookingIngredientTextStyle = TextStyle(
+    fontFamily = NunitoSansFamily,
+    fontWeight = FontWeight.SemiBold,
+    fontSize = 24.sp,
+    lineHeight = 32.sp,
+)
 
 val RecetarioTypography = Typography(
     displayLarge = defaults.displayLarge.serif(),

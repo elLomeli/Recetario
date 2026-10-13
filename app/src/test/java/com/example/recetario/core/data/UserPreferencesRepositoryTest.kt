@@ -43,7 +43,7 @@ class UserPreferencesRepositoryTest {
         val backupAt = Instant.parse("2026-10-12T09:30:00Z")
 
         repository.setSort(RecipeSort.TotalTime)
-        repository.setLastFilter(filter)
+        repository.updateLastFilter { filter }
         repository.setLastBackupAt(backupAt)
         repository.setPrivacyNoticeAccepted(true)
         repository.setDynamicColor(true)
@@ -59,8 +59,8 @@ class UserPreferencesRepositoryTest {
             repository.preferences.first(),
         )
 
-        repository.setLastFilter(RecipeFilter())
-        assertEquals(RecipeFilter(), repository.preferences.first().lastFilter)
+        repository.updateLastFilter { it.copy(category = null) }
+        assertEquals(filter.copy(category = null), repository.preferences.first().lastFilter)
     }
 
     @Test

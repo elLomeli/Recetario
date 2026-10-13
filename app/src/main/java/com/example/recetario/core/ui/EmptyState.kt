@@ -26,10 +26,10 @@ private val IllustrationSize = 160.dp
 fun EmptyState(
     @DrawableRes illustration: Int,
     message: String,
-    actionLabel: String,
-    @DrawableRes actionIcon: Int,
-    onAction: () -> Unit,
     modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    @DrawableRes actionIcon: Int? = null,
+    onAction: () -> Unit = {},
 ) {
     Column(
         modifier = modifier.padding(MaterialTheme.spacing.lg),
@@ -46,10 +46,14 @@ fun EmptyState(
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        Button(onClick = onAction) {
-            Icon(painter = painterResource(actionIcon), contentDescription = null)
-            Spacer(Modifier.width(MaterialTheme.spacing.xs))
-            Text(actionLabel)
+        if (actionLabel != null) {
+            Button(onClick = onAction) {
+                if (actionIcon != null) {
+                    Icon(painter = painterResource(actionIcon), contentDescription = null)
+                    Spacer(Modifier.width(MaterialTheme.spacing.xs))
+                }
+                Text(actionLabel)
+            }
         }
     }
 }

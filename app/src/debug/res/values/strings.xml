@@ -1,5 +1,10 @@
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es">
     <string name="debug_open_transcription_poc">Prueba de transcripción con Gemini</string>
+    <string name="debug_open_tools">Herramientas de depuración</string>
+    <string name="debug_load_samples">Cargar recetas de ejemplo</string>
+    <string name="debug_samples_loaded">Listo: se agregaron %1$d recetas de ejemplo.</string>
+    <string name="debug_remove_samples">Quitar recetas de ejemplo</string>
+    <string name="debug_samples_removed">Listo: se quitaron %1$d recetas de ejemplo.</string>
     <string name="debug_open_design_catalog">Catálogo de diseño</string>
     <string name="catalog_title">Catálogo de diseño</string>
     <string name="catalog_dark_mode">Modo oscuro</string>

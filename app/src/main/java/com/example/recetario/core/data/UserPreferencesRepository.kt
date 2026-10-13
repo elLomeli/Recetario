@@ -48,8 +48,9 @@ class UserPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.sort] = sort.key }
     }
 
-    suspend fun setLastFilter(filter: RecipeFilter) {
+    suspend fun updateLastFilter(transform: (RecipeFilter) -> RecipeFilter) {
         dataStore.edit { prefs ->
+            val filter = transform(prefs.lastFilter())
             filter.category?.let { prefs[Keys.filterCategory] = it.key } ?: prefs.remove(Keys.filterCategory)
             filter.sourceType?.let { prefs[Keys.filterSourceType] = it.key } ?: prefs.remove(Keys.filterSourceType)
             prefs[Keys.filterFavorites] = filter.favoritesOnly
@@ -90,11 +91,7 @@ class UserPreferencesRepository @Inject constructor(
 
     private fun Preferences.toUserPreferences(): UserPreferences = UserPreferences(
         sort = RecipeSort.fromKey(this[Keys.sort]),
-        lastFilter = RecipeFilter(
-            category = this[Keys.filterCategory]?.let(RecipeCategory::fromKey),
-            sourceType = this[Keys.filterSourceType]?.let(SourceType::fromKey),
-            favoritesOnly = this[Keys.filterFavorites] ?: false,
-        ),
+        lastFilter = lastFilter(),
         lastBackupAt = this[Keys.lastBackupAt]?.let(Instant::ofEpochMilli),
         dailyUsage = dailyUsage(),
         privacyNoticeAccepted = this[Keys.privacyNoticeAccepted] ?: false,
@@ -102,6 +99,12 @@ class UserPreferencesRepository @Inject constructor(
         pendingImageRequest = this[Keys.pendingImageRecipeId]?.let { recipeId ->
             this[Keys.pendingImageRequestedAt]?.let { PendingImageRequest(recipeId, Instant.ofEpochMilli(it)) }
         },
+    )
+
+    private fun Preferences.lastFilter(): RecipeFilter = RecipeFilter(
+        category = this[Keys.filterCategory]?.let(RecipeCategory::fromKey),
+        sourceType = this[Keys.filterSourceType]?.let(SourceType::fromKey),
+        favoritesOnly = this[Keys.filterFavorites] ?: false,
     )
 
     private fun Preferences.dailyUsage(): DailyUsage = DailyUsage(

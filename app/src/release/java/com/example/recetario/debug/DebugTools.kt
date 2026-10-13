@@ -4,4 +4,4 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
-fun DebugTools(modifier: Modifier = Modifier) = Unit
+fun DebugToolsButton(modifier: Modifier = Modifier) = Unit

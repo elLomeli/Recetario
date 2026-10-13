@@ -1,42 +1,36 @@
 package com.example.recetario
 
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import com.example.recetario.debug.DebugTools
+import androidx.compose.runtime.CompositionLocalProvider
+import com.example.recetario.core.ui.AppShortcut
+import com.example.recetario.core.ui.LocalAppShortcuts
 import com.example.recetario.ui.theme.RecetarioTheme
-import com.example.recetario.ui.theme.spacing
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.MutableSharedFlow
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val shortcuts = MutableSharedFlow<AppShortcut>(extraBufferCapacity = 1)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
             RecetarioTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Column(
-                        modifier = Modifier
-                            .padding(innerPadding)
-                            .padding(MaterialTheme.spacing.md),
-                        verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
-                    ) {
-                        Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
-                        DebugTools()
-                    }
+                CompositionLocalProvider(LocalAppShortcuts provides shortcuts) {
+                    RecetarioApp()
                 }
             }
         }
+    }
+
+    override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
+        KeyEvent.KEYCODE_F -> shortcuts.tryEmit(AppShortcut.Search)
+        else -> super.onKeyShortcut(keyCode, event)
     }
 }
