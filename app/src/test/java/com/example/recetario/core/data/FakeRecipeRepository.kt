@@ -41,6 +41,13 @@ class FakeRecipeRepository : RecipeRepository {
 
     override suspend fun getRecipe(id: Long): Recipe? = recipes.value[id]
 
+    override suspend fun allRecipes(): List<Recipe> = recipes.value.values.sortedBy { it.id }
+
+    override suspend fun replaceAll(recipes: List<Recipe>) {
+        this.recipes.value = recipes.associateBy { it.id }
+        nextId = (recipes.maxOfOrNull { it.id } ?: 0) + 1
+    }
+
     override suspend fun save(recipe: Recipe): Long = add(recipe.copy(updatedAt = null)).id
 
     override suspend fun restore(recipe: Recipe): Long = add(recipe).id

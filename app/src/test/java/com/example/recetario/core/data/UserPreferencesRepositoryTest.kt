@@ -52,7 +52,7 @@ class UserPreferencesRepositoryTest {
             UserPreferences(
                 sort = RecipeSort.TotalTime,
                 lastFilter = filter,
-                lastBackupAt = backupAt,
+                backup = BackupStatus(lastBackupAt = backupAt),
                 privacyNoticeAccepted = true,
                 dynamicColor = true,
             ),
@@ -86,5 +86,23 @@ class UserPreferencesRepositoryTest {
 
         repository.setPendingImageRequest(null)
         assertNull(repository.preferences.first().pendingImageRequest)
+    }
+
+    @Test
+    fun aSuccessfulBackupClearsTheLastProblem() = runTest {
+        val repository = repository()
+        repository.setDriveAccount("cocina@example.com")
+        repository.setBackupProblem(BackupProblem.StorageFull, neededBytes = 5_000)
+        assertEquals(
+            BackupStatus(account = "cocina@example.com", problem = BackupProblem.StorageFull, neededBytes = 5_000),
+            repository.preferences.first().backup,
+        )
+
+        repository.setLastBackupAt(Instant.ofEpochSecond(10))
+
+        assertEquals(
+            BackupStatus(account = "cocina@example.com", lastBackupAt = Instant.ofEpochSecond(10)),
+            repository.preferences.first().backup,
+        )
     }
 }

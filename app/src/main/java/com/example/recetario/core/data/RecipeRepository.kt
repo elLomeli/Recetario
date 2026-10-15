@@ -14,6 +14,10 @@ interface RecipeRepository {
 
     suspend fun getRecipe(id: Long): Recipe?
 
+    suspend fun allRecipes(): List<Recipe>
+
+    suspend fun replaceAll(recipes: List<Recipe>)
+
     suspend fun save(recipe: Recipe): Long
 
     suspend fun restore(recipe: Recipe): Long

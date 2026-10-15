@@ -14,6 +14,7 @@ import com.example.recetario.core.database.IngredientEntity
 import com.example.recetario.core.database.RecipeDao
 import com.example.recetario.core.database.RecipeEntity
 import com.example.recetario.core.database.RecipeSummaryRow
+import com.example.recetario.core.database.RecipeWrite
 import com.example.recetario.core.database.RecipeWithDetails
 import com.example.recetario.core.database.ScanPageEntity
 import com.example.recetario.core.database.StepEntity
@@ -47,6 +48,13 @@ class RoomRecipeRepository @Inject constructor(
 
     override suspend fun getRecipe(id: Long): Recipe? = dao.getRecipe(id)?.toRecipe()
 
+    override suspend fun allRecipes(): List<Recipe> = dao.getAllRecipes().map { it.toRecipe() }
+
+    override suspend fun replaceAll(recipes: List<Recipe>) {
+        val now = clock.instant()
+        dao.replaceAll(recipes.map { prepare(it.copy(createdAt = it.createdAt ?: now, updatedAt = it.updatedAt ?: now)) })
+    }
+
     override suspend fun save(recipe: Recipe): Long {
         val previous = if (recipe.id == 0L) null else dao.getRecipe(recipe.id)?.toRecipe()
         val now = clock.instant()
@@ -77,11 +85,16 @@ class RoomRecipeRepository @Inject constructor(
     override suspend fun deleteOrphanFiles(): Int = fileStore.deleteOrphans(dao.referencedFileNames().toSet())
 
     private suspend fun write(recipe: Recipe): Long {
+        val rows = prepare(recipe)
+        return dao.saveRecipe(rows.recipe, rows.ingredients, rows.steps, rows.scanPages)
+    }
+
+    private fun prepare(recipe: Recipe): RecipeWrite {
         require(recipe.fileNames.all(RecipeFileStore::isValidName))
         val normalized = RecipeValidator.normalize(recipe)
         val errors = RecipeValidator.validate(normalized)
         if (errors.isNotEmpty()) throw InvalidRecipeException(errors)
-        return dao.saveRecipe(
+        return RecipeWrite(
             recipe = normalized.toEntity(),
             ingredients = normalized.ingredients.map { it.toEntity() },
             steps = normalized.steps.map { StepEntity(recipeId = 0, position = 0, text = it) },

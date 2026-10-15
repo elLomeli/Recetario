@@ -24,10 +24,27 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
+enum class BackupProblem(val key: String) {
+    StorageFull("drive_lleno"),
+    NeedsConsent("sin_permiso"),
+    Failed("fallo");
+
+    companion object {
+        fun fromKey(key: String?): BackupProblem? = entries.firstOrNull { it.key == key }
+    }
+}
+
+data class BackupStatus(
+    val account: String? = null,
+    val lastBackupAt: Instant? = null,
+    val problem: BackupProblem? = null,
+    val neededBytes: Long? = null,
+)
+
 data class UserPreferences(
     val sort: RecipeSort = RecipeSort.Recent,
     val lastFilter: RecipeFilter = RecipeFilter(),
-    val lastBackupAt: Instant? = null,
+    val backup: BackupStatus = BackupStatus(),
     val dailyUsage: DailyUsage = DailyUsage(),
     val privacyNoticeAccepted: Boolean = false,
     val dynamicColor: Boolean = false,
@@ -58,7 +75,25 @@ class UserPreferencesRepository @Inject constructor(
     }
 
     suspend fun setLastBackupAt(at: Instant) {
-        dataStore.edit { it[Keys.lastBackupAt] = at.toEpochMilli() }
+        dataStore.edit {
+            it[Keys.lastBackupAt] = at.toEpochMilli()
+            it.remove(Keys.backupProblem)
+            it.remove(Keys.backupNeededBytes)
+        }
+    }
+
+    suspend fun setDriveAccount(email: String?) {
+        dataStore.edit { prefs ->
+            if (email == null) prefs.remove(Keys.driveAccount) else prefs[Keys.driveAccount] = email
+            prefs.remove(Keys.backupProblem)
+        }
+    }
+
+    suspend fun setBackupProblem(problem: BackupProblem, neededBytes: Long? = null) {
+        dataStore.edit { prefs ->
+            prefs[Keys.backupProblem] = problem.key
+            if (neededBytes == null) prefs.remove(Keys.backupNeededBytes) else prefs[Keys.backupNeededBytes] = neededBytes
+        }
     }
 
     suspend fun recordRead(quotaDay: LocalDate) {
@@ -92,7 +127,12 @@ class UserPreferencesRepository @Inject constructor(
     private fun Preferences.toUserPreferences(): UserPreferences = UserPreferences(
         sort = RecipeSort.fromKey(this[Keys.sort]),
         lastFilter = lastFilter(),
-        lastBackupAt = this[Keys.lastBackupAt]?.let(Instant::ofEpochMilli),
+        backup = BackupStatus(
+            account = this[Keys.driveAccount],
+            lastBackupAt = this[Keys.lastBackupAt]?.let(Instant::ofEpochMilli),
+            problem = BackupProblem.fromKey(this[Keys.backupProblem]),
+            neededBytes = this[Keys.backupNeededBytes],
+        ),
         dailyUsage = dailyUsage(),
         privacyNoticeAccepted = this[Keys.privacyNoticeAccepted] ?: false,
         dynamicColor = this[Keys.dynamicColor] ?: false,
@@ -118,6 +158,9 @@ class UserPreferencesRepository @Inject constructor(
         val filterSourceType = stringPreferencesKey("filter_source_type")
         val filterFavorites = booleanPreferencesKey("filter_favorites")
         val lastBackupAt = longPreferencesKey("last_backup_at")
+        val driveAccount = stringPreferencesKey("drive_account")
+        val backupProblem = stringPreferencesKey("backup_problem")
+        val backupNeededBytes = longPreferencesKey("backup_needed_bytes")
         val usageDay = stringPreferencesKey("usage_quota_day")
         val usageReads = intPreferencesKey("usage_reads")
         val privacyNoticeAccepted = booleanPreferencesKey("privacy_notice_accepted")

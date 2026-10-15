@@ -233,4 +233,36 @@
     <string name="share_replace_note">Si la receta ya tiene foto, la nueva la reemplazará.</string>
     <string name="share_pick_recipe">¿A qué receta se la agregamos?</string>
     <string name="share_no_recipes">No encontramos recetas. Primero guarda una receta en Recetario.</string>
+    <string name="backup_title">Respaldo en Google Drive</string>
+    <string name="backup_intro">Guarda una copia de tus recetas, fotos y escaneos en tu Google Drive. Recetario solo usa su propia carpeta Recetario y no puede ver el resto de tu Drive.</string>
+    <string name="backup_connect">Conectar Google Drive</string>
+    <string name="backup_connected">Listo, Google Drive quedó conectado. Haremos el primer respaldo en cuanto haya conexión.</string>
+    <string name="backup_connect_failed">No pudimos conectar Google Drive. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="backup_account">Cuenta: %1$s</string>
+    <string name="backup_last">Último respaldo: %1$s</string>
+    <string name="backup_never">Todavía no hay respaldos.</string>
+    <string name="backup_running">Respaldando…</string>
+    <string name="backup_restoring">Restaurando…</string>
+    <string name="backup_now">Respaldar ahora</string>
+    <string name="backup_restore">Restaurar</string>
+    <string name="backup_schedule_note">El respaldo automático se hace una vez al día cuando hay Wi-Fi y solo sube lo nuevo o lo que cambió. Se conservan los respaldos de los últimos 7 días.</string>
+    <string name="backup_full_title">Tu Google Drive está lleno</string>
+    <string name="backup_full_body_size">El respaldo está en pausa. Libera unos %1$s en tu Drive y toca Respaldar ahora. Tus recetas siguen seguras en la tablet.</string>
+    <string name="backup_full_body">El respaldo está en pausa. Libera espacio en tu Drive y toca Respaldar ahora. Tus recetas siguen seguras en la tablet.</string>
+    <string name="backup_consent_title">Vuelve a conectar Google Drive</string>
+    <string name="backup_consent_body">Google necesita que confirmes otra vez el permiso para la carpeta Recetario. Mientras tanto, tus recetas siguen seguras en la tablet.</string>
+    <string name="backup_failed_title">No pudimos terminar el respaldo</string>
+    <string name="backup_failed_body">Lo intentaremos de nuevo en el próximo respaldo automático. Tus recetas siguen seguras en la tablet.</string>
+    <string name="backup_list_failed">No pudimos ver tus respaldos. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="backup_choose_title">Elige un respaldo</string>
+    <string name="backup_none">Todavía no hay respaldos en tu Google Drive.</string>
+    <string name="backup_restore_title">¿Restaurar este respaldo?</string>
+    <string name="backup_restore_body">Las recetas de esta tablet se reemplazarán por las del respaldo del %1$s. Las que no estén en ese respaldo se borrarán de la tablet.</string>
+    <plurals name="backup_restored">
+        <item quantity="one">Listo, restauramos %1$d receta.</item>
+        <item quantity="many">Listo, restauramos %1$d de recetas.</item>
+        <item quantity="other">Listo, restauramos %1$d recetas.</item>
+    </plurals>
+    <string name="backup_invalid">Ese respaldo está dañado o es de una versión más nueva de Recetario. No cambiamos nada.</string>
+    <string name="backup_restore_failed">No pudimos terminar la restauración y tus recetas se quedaron como estaban. Revisa tu conexión e inténtalo de nuevo.</string>
 </resources>

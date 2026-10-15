@@ -10,6 +10,13 @@ import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.data.model.SourceType
 import kotlinx.coroutines.flow.Flow
 
+data class RecipeWrite(
+    val recipe: RecipeEntity,
+    val ingredients: List<IngredientEntity>,
+    val steps: List<StepEntity>,
+    val scanPages: List<ScanPageEntity>,
+)
+
 @Dao
 interface RecipeDao {
 
@@ -48,6 +55,10 @@ interface RecipeDao {
     @Transaction
     @Query("SELECT * FROM recipes WHERE id = :id")
     suspend fun getRecipe(id: Long): RecipeWithDetails?
+
+    @Transaction
+    @Query("SELECT * FROM recipes ORDER BY id")
+    suspend fun getAllRecipes(): List<RecipeWithDetails>
 
     @Query(
         """
@@ -94,6 +105,12 @@ interface RecipeDao {
     @Query("DELETE FROM recipes WHERE id = :recipeId")
     suspend fun deleteRecipeRow(recipeId: Long): Int
 
+    @Query("DELETE FROM recipes")
+    suspend fun deleteAllRecipeRows()
+
+    @Query("DELETE FROM recipes_fts")
+    suspend fun deleteAllSearchEntries()
+
     @Transaction
     suspend fun saveRecipe(
         recipe: RecipeEntity,
@@ -122,6 +139,13 @@ interface RecipeDao {
             ),
         )
         return id
+    }
+
+    @Transaction
+    suspend fun replaceAll(recipes: List<RecipeWrite>) {
+        deleteAllSearchEntries()
+        deleteAllRecipeRows()
+        recipes.forEach { saveRecipe(it.recipe, it.ingredients, it.steps, it.scanPages) }
     }
 
     @Transaction

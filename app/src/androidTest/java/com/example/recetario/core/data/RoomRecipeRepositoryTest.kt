@@ -58,6 +58,42 @@ class RoomRecipeRepositoryTest {
     private fun storedImage() = StoredFile(fileStore.newImageFile().apply { writeText("imagen") }.name, "hash")
 
     @Test
+    fun replacingEverythingKeepsIdsAndTimesAndRebuildsTheSearch() = runTest {
+        repository.save(Recipe(name = "Receta local", ingredients = listOf(Ingredient("arroz"))))
+        val restored = listOf(
+            Recipe(
+                id = 40,
+                name = "Mole poblano",
+                ingredients = listOf(Ingredient("chocolate de mesa")),
+                createdAt = Instant.ofEpochSecond(10),
+                updatedAt = Instant.ofEpochSecond(20),
+            ),
+            Recipe(id = 41, name = "Flan"),
+        )
+
+        repository.replaceAll(restored)
+
+        val all = repository.allRecipes()
+        assertEquals(listOf(40L, 41L), all.map { it.id })
+        assertEquals(Instant.ofEpochSecond(10), all.first().createdAt)
+        assertEquals(Instant.ofEpochSecond(20), all.first().updatedAt)
+        assertEquals(clock.now, all.last().createdAt)
+        val search = { query: String -> repository.observeSummaries(RecipeFilter(query = query), RecipeSort.Name) }
+        assertEquals(listOf(40L), search("chocolate").first().map { it.id })
+        assertTrue(search("arroz").first().isEmpty())
+    }
+
+    @Test
+    fun anInvalidRecipeInAReplacementKeepsTheCurrentData() = runTest {
+        val id = repository.save(Recipe(name = "Receta local"))
+
+        val failure = runCatching { repository.replaceAll(listOf(Recipe(id = 1, name = ""))) }.exceptionOrNull()
+
+        assertTrue(failure is InvalidRecipeException)
+        assertEquals(listOf(id), repository.allRecipes().map { it.id })
+    }
+
+    @Test
     fun savingStampsCreationAndUpdateTimes() = runTest {
         val createdAt = clock.now
         val id = repository.save(Recipe(name = "Flan"))
