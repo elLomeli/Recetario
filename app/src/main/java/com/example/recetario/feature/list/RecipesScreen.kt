@@ -42,6 +42,7 @@ import com.example.recetario.core.ui.SHORT_ANIMATION_MS
 import com.example.recetario.feature.detail.RecipeDetailEffect
 import com.example.recetario.feature.detail.RecipeDetailPane
 import com.example.recetario.feature.detail.RecipeDetailViewModel
+import com.example.recetario.feature.scan.ScanHost
 import kotlinx.coroutines.launch
 
 private const val LIST_PANE_WIDTH_FRACTION = 0.4f
@@ -115,71 +116,74 @@ fun RecipesScreen(
         }
     }
 
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        containerColor = Color.Transparent,
-        modifier = modifier,
-    ) { padding ->
-        SharedTransitionLayout(
-            modifier = Modifier
-                .padding(padding)
-                .consumeWindowInsets(padding),
-        ) {
-            CompositionLocalProvider(LocalSharedTransitionScope provides this) {
-                NavigableListDetailPaneScaffold(
-                    navigator = navigator,
-                    listPane = {
-                        AnimatedPane(
-                            modifier = Modifier.preferredWidth(LIST_PANE_WIDTH_FRACTION),
-                            enterTransition = fadeIn(tween(SHORT_ANIMATION_MS)),
-                            exitTransition = fadeOut(tween(SHORT_ANIMATION_MS)),
-                            boundsAnimationSpec = tween(SHORT_ANIMATION_MS),
-                        ) {
-                            CompositionLocalProvider(LocalPaneVisibilityScope provides this) {
-                                RecipeListPane(
-                                    state = listState,
-                                    selectedRecipeId = selectedRecipeId,
-                                    onQueryChange = listViewModel::onQueryChange,
-                                    onCategorySelected = listViewModel::onCategorySelected,
-                                    onSourceTypeSelected = listViewModel::onSourceTypeSelected,
-                                    onFavoritesOnlyToggled = listViewModel::onFavoritesOnlyToggled,
-                                    onSortSelected = listViewModel::onSortSelected,
-                                    onClearFilters = listViewModel::onClearFilters,
-                                    onRetry = listViewModel::onRetry,
-                                    onRecipeClick = { id ->
-                                        scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, id) }
-                                    },
-                                    onFavoriteToggled = listViewModel::onFavoriteToggled,
-                                    searchFocusRequester = searchFocusRequester,
-                                    onNewRecipe = onNewRecipe,
-                                    headerAction = headerAction,
-                                )
+    ScanHost(snackbarHostState) { startScan ->
+        Scaffold(
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            containerColor = Color.Transparent,
+            modifier = modifier,
+        ) { padding ->
+            SharedTransitionLayout(
+                modifier = Modifier
+                    .padding(padding)
+                    .consumeWindowInsets(padding),
+            ) {
+                CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    NavigableListDetailPaneScaffold(
+                        navigator = navigator,
+                        listPane = {
+                            AnimatedPane(
+                                modifier = Modifier.preferredWidth(LIST_PANE_WIDTH_FRACTION),
+                                enterTransition = fadeIn(tween(SHORT_ANIMATION_MS)),
+                                exitTransition = fadeOut(tween(SHORT_ANIMATION_MS)),
+                                boundsAnimationSpec = tween(SHORT_ANIMATION_MS),
+                            ) {
+                                CompositionLocalProvider(LocalPaneVisibilityScope provides this) {
+                                    RecipeListPane(
+                                        state = listState,
+                                        selectedRecipeId = selectedRecipeId,
+                                        onQueryChange = listViewModel::onQueryChange,
+                                        onCategorySelected = listViewModel::onCategorySelected,
+                                        onSourceTypeSelected = listViewModel::onSourceTypeSelected,
+                                        onFavoritesOnlyToggled = listViewModel::onFavoritesOnlyToggled,
+                                        onSortSelected = listViewModel::onSortSelected,
+                                        onClearFilters = listViewModel::onClearFilters,
+                                        onRetry = listViewModel::onRetry,
+                                        onRecipeClick = { id ->
+                                            scope.launch { navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, id) }
+                                        },
+                                        onFavoriteToggled = listViewModel::onFavoriteToggled,
+                                        searchFocusRequester = searchFocusRequester,
+                                        onNewRecipe = onNewRecipe,
+                                    onScan = if (onNewRecipe == null) null else startScan,
+                                        headerAction = headerAction,
+                                    )
+                                }
                             }
-                        }
-                    },
-                    detailPane = {
-                        AnimatedPane(
-                            enterTransition = fadeIn(tween(SHORT_ANIMATION_MS)),
-                            exitTransition = fadeOut(tween(SHORT_ANIMATION_MS)),
-                            boundsAnimationSpec = tween(SHORT_ANIMATION_MS),
-                        ) {
-                            CompositionLocalProvider(LocalPaneVisibilityScope provides this) {
-                                RecipeDetailPane(
-                                    state = detailState,
-                                    showBack = listHidden,
-                                    onBack = { scope.launch { navigator.navigateBack() } },
-                                    onIncreaseServings = detailViewModel::onIncreaseServings,
-                                    onDecreaseServings = detailViewModel::onDecreaseServings,
-                                    onIngredientToggled = detailViewModel::onIngredientToggled,
-                                    onFavoriteToggled = detailViewModel::onFavoriteToggled,
-                                    onDeleteConfirmed = detailViewModel::onDeleteConfirmed,
-                                    onCook = { recipe -> onCook(recipe.id, recipe.servings) },
-                                    onEdit = { recipe -> onEdit(recipe.id) },
-                                )
+                        },
+                        detailPane = {
+                            AnimatedPane(
+                                enterTransition = fadeIn(tween(SHORT_ANIMATION_MS)),
+                                exitTransition = fadeOut(tween(SHORT_ANIMATION_MS)),
+                                boundsAnimationSpec = tween(SHORT_ANIMATION_MS),
+                            ) {
+                                CompositionLocalProvider(LocalPaneVisibilityScope provides this) {
+                                    RecipeDetailPane(
+                                        state = detailState,
+                                        showBack = listHidden,
+                                        onBack = { scope.launch { navigator.navigateBack() } },
+                                        onIncreaseServings = detailViewModel::onIncreaseServings,
+                                        onDecreaseServings = detailViewModel::onDecreaseServings,
+                                        onIngredientToggled = detailViewModel::onIngredientToggled,
+                                        onFavoriteToggled = detailViewModel::onFavoriteToggled,
+                                        onDeleteConfirmed = detailViewModel::onDeleteConfirmed,
+                                        onCook = { recipe -> onCook(recipe.id, recipe.servings) },
+                                        onEdit = { recipe -> onEdit(recipe.id) },
+                                    )
+                                }
                             }
-                        }
-                    },
-                )
+                        },
+                    )
+                }
             }
         }
     }

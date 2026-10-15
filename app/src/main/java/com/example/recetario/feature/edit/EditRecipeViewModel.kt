@@ -5,16 +5,23 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.recetario.core.ai.domain.TranscriptionParser
+import com.example.recetario.core.data.RecipeFileStore
 import com.example.recetario.core.data.RecipeRepository
+import com.example.recetario.core.data.ScanRepository
 import com.example.recetario.core.data.domain.InvalidRecipeException
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeCategory
+import com.example.recetario.core.data.model.SourceType
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.File
 import java.io.IOException
+import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.ImmutableMap
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.channels.Channel
@@ -31,6 +38,9 @@ import kotlinx.serialization.json.Json
 @Immutable
 data class EditRecipeUiState(
     val isNew: Boolean,
+    val isReview: Boolean = false,
+    val scanPages: ImmutableList<File> = persistentListOf(),
+    val uncertainWords: Int = 0,
     val loading: Boolean = true,
     val notFound: Boolean = false,
     val form: RecipeForm = RecipeForm(),
@@ -50,12 +60,15 @@ private class RemovedLine(val kind: LineKind, val index: Int, val line: FormLine
 
 @HiltViewModel(assistedFactory = EditRecipeViewModel.Factory::class)
 class EditRecipeViewModel @AssistedInject constructor(
-    @Assisted private val recipeId: Long?,
+    @Assisted("recipeId") private val recipeId: Long?,
+    @Assisted("scanJobId") private val scanJobId: Long?,
     private val savedStateHandle: SavedStateHandle,
     private val repository: RecipeRepository,
+    private val scans: ScanRepository,
+    private val fileStore: RecipeFileStore,
 ) : ViewModel(), RecipeFormActions {
 
-    private val state = MutableStateFlow(EditRecipeUiState(isNew = recipeId == null))
+    private val state = MutableStateFlow(EditRecipeUiState(isNew = recipeId == null, isReview = scanJobId != null))
     private val effectChannel = Channel<EditRecipeEffect>(Channel.BUFFERED)
     private var initial = RecipeForm()
     private var removedLine: RemovedLine? = null
@@ -70,6 +83,7 @@ class EditRecipeViewModel @AssistedInject constructor(
         val savedInitial = savedStateHandle.get<String>(INITIAL_KEY)?.let(::decode)
         val savedForm = savedStateHandle.get<String>(FORM_KEY)?.let(::decode)
         when {
+            scanJobId != null -> viewModelScope.launch { loadScan(scanJobId, savedInitial, savedForm) }
             savedInitial != null && savedForm != null -> show(savedInitial, savedForm)
             recipeId == null -> show(RecipeForm(), RecipeForm())
             else -> viewModelScope.launch {
@@ -155,8 +169,16 @@ class EditRecipeViewModel @AssistedInject constructor(
         state.update { it.copy(saving = true, errors = persistentMapOf()) }
         viewModelScope.launch {
             try {
-                val base = recipeId?.let { repository.getRecipe(it) } ?: Recipe(name = "")
-                val id = repository.save(current.form.toRecipe(base))
+                val id = if (scanJobId != null) {
+                    scans.complete(scanJobId, current.form.toRecipe(Recipe(name = "", sourceType = SourceType.Digitized)))
+                } else {
+                    val base = recipeId?.let { repository.getRecipe(it) } ?: Recipe(name = "")
+                    repository.save(current.form.toRecipe(base))
+                }
+                if (id == null) {
+                    state.update { it.copy(saving = false, notFound = true) }
+                    return@launch
+                }
                 initial = current.form
                 effectChannel.send(EditRecipeEffect.Saved(id))
             } catch (e: InvalidRecipeException) {
@@ -172,6 +194,22 @@ class EditRecipeViewModel @AssistedInject constructor(
     private suspend fun saveFailed() {
         state.update { it.copy(saving = false) }
         effectChannel.send(EditRecipeEffect.SaveFailed)
+    }
+
+    private suspend fun loadScan(jobId: Long, savedInitial: RecipeForm?, savedForm: RecipeForm?) {
+        val job = scans.getJob(jobId)
+        val raw = job?.resultJson
+        if (job == null || raw == null) {
+            state.update { it.copy(loading = false, notFound = true) }
+            return
+        }
+        state.update { it.copy(scanPages = job.pages.map { page -> fileStore.scanFile(page.name) }.toImmutableList()) }
+        if (savedInitial != null && savedForm != null) {
+            show(savedInitial, savedForm)
+        } else {
+            val form = TranscriptionParser.parse(raw).toForm()
+            show(form, form)
+        }
     }
 
     private fun pasteIngredients(id: Long, text: String) {
@@ -205,6 +243,7 @@ class EditRecipeViewModel @AssistedInject constructor(
                 loading = false,
                 form = form,
                 hasChanges = form.content() != initial.content(),
+                uncertainWords = if (it.isReview) form.uncertainWords() else 0,
                 errors = if (validating) form.errors() else persistentMapOf(),
             )
         }
@@ -225,7 +264,7 @@ class EditRecipeViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(recipeId: Long?): EditRecipeViewModel
+        fun create(@Assisted("recipeId") recipeId: Long?, @Assisted("scanJobId") scanJobId: Long?): EditRecipeViewModel
     }
 
     private companion object {

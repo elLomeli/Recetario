@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -54,21 +55,8 @@ fun ScanViewer(pages: ImmutableList<File>, initialPage: Int, onDismiss: () -> Un
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerHighest) {
-            val pagerState = rememberPagerState(initialPage = initialPage.coerceIn(pages.indices)) { pages.size }
-            var zoomed by remember { mutableStateOf(false) }
             Box {
-                HorizontalPager(
-                    state = pagerState,
-                    userScrollEnabled = !zoomed,
-                    key = { pages[it].name },
-                    modifier = Modifier.fillMaxSize(),
-                ) { page ->
-                    ZoomableScanPage(
-                        file = pages[page],
-                        description = stringResource(R.string.detail_scan_page, page + 1, pages.size),
-                        onZoomChange = { if (page == pagerState.currentPage) zoomed = it },
-                    )
-                }
+                ScanPager(pages = pages, initialPage = initialPage, modifier = Modifier.fillMaxSize())
                 FilledTonalIconButton(
                     onClick = onDismiss,
                     modifier = Modifier
@@ -78,21 +66,41 @@ fun ScanViewer(pages: ImmutableList<File>, initialPage: Int, onDismiss: () -> Un
                 ) {
                     Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.action_close))
                 }
-                Surface(
-                    shape = MaterialTheme.shapes.small,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    modifier = Modifier
-                        .align(Alignment.BottomCenter)
-                        .safeDrawingPadding()
-                        .padding(MaterialTheme.spacing.md),
-                ) {
-                    Text(
-                        text = stringResource(R.string.detail_scan_page, pagerState.currentPage + 1, pages.size),
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.xs),
-                    )
-                }
             }
+        }
+    }
+}
+
+@Composable
+fun ScanPager(pages: ImmutableList<File>, modifier: Modifier = Modifier, initialPage: Int = 0) {
+    val pagerState = rememberPagerState(initialPage = initialPage.coerceIn(pages.indices)) { pages.size }
+    var zoomed by remember { mutableStateOf(false) }
+    Box(modifier = modifier.clipToBounds()) {
+        HorizontalPager(
+            state = pagerState,
+            userScrollEnabled = !zoomed,
+            key = { pages[it].name },
+            modifier = Modifier.fillMaxSize(),
+        ) { page ->
+            ZoomableScanPage(
+                file = pages[page],
+                description = stringResource(R.string.detail_scan_page, page + 1, pages.size),
+                onZoomChange = { if (page == pagerState.currentPage) zoomed = it },
+            )
+        }
+        Surface(
+            shape = MaterialTheme.shapes.small,
+            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .safeDrawingPadding()
+                .padding(MaterialTheme.spacing.md),
+        ) {
+            Text(
+                text = stringResource(R.string.detail_scan_page, pagerState.currentPage + 1, pages.size),
+                style = MaterialTheme.typography.labelLarge,
+                modifier = Modifier.padding(horizontal = MaterialTheme.spacing.md, vertical = MaterialTheme.spacing.xs),
+            )
         }
     }
 }

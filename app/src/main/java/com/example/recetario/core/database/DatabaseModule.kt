@@ -20,4 +20,7 @@ object DatabaseModule {
 
     @Provides
     fun provideRecipeDao(database: RecetarioDatabase): RecipeDao = database.recipeDao()
+
+    @Provides
+    fun provideScanDao(database: RecetarioDatabase): ScanDao = database.scanDao()
 }

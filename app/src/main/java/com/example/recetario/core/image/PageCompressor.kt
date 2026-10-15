@@ -7,6 +7,7 @@ import android.net.Uri
 import com.example.recetario.core.data.DefaultDispatcher
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.ByteArrayOutputStream
+import java.io.File
 import javax.inject.Inject
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,8 +18,13 @@ class PageCompressor @Inject constructor(
     @DefaultDispatcher private val dispatcher: CoroutineDispatcher,
 ) {
 
-    suspend fun compressForUpload(page: Uri): ByteArray = withContext(dispatcher) {
-        val source = ImageDecoder.createSource(context.contentResolver, page)
+    suspend fun compressForUpload(page: Uri): ByteArray = compress(ImageDecoder.createSource(context.contentResolver, page))
+
+    suspend fun compressForUpload(page: File): ByteArray = compress(ImageDecoder.createSource(page))
+
+    suspend fun compressForUpload(page: Bitmap): ByteArray = withContext(dispatcher) { page.toJpeg() }
+
+    private suspend fun compress(source: ImageDecoder.Source): ByteArray = withContext(dispatcher) {
         val bitmap = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
             decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
             val longestSide = maxOf(info.size.width, info.size.height)
@@ -36,8 +42,6 @@ class PageCompressor @Inject constructor(
             bitmap.recycle()
         }
     }
-
-    suspend fun compressForUpload(page: Bitmap): ByteArray = withContext(dispatcher) { page.toJpeg() }
 
     private fun Bitmap.toJpeg(): ByteArray = ByteArrayOutputStream().use { output ->
         compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, output)

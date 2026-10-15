@@ -148,6 +148,7 @@ fun RecipeListPane(
     modifier: Modifier = Modifier,
     searchFocusRequester: FocusRequester = remember { FocusRequester() },
     onNewRecipe: (() -> Unit)? = null,
+    onScan: (() -> Unit)? = null,
     headerAction: @Composable () -> Unit = {},
 ) {
     Box(modifier = modifier.fillMaxSize()) {
@@ -227,15 +228,46 @@ fun RecipeListPane(
             }
         }
         if (onNewRecipe != null) {
-            ExtendedFloatingActionButton(
-                onClick = onNewRecipe,
-                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-                text = { Text(stringResource(R.string.action_new_recipe)) },
-                shape = CircleShape,
+            NewRecipeButton(
+                onWrite = onNewRecipe,
+                onScan = onScan,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .padding(MaterialTheme.spacing.md),
             )
+        }
+    }
+}
+
+@Composable
+private fun NewRecipeButton(onWrite: () -> Unit, onScan: (() -> Unit)?, modifier: Modifier = Modifier) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        ExtendedFloatingActionButton(
+            onClick = { if (onScan == null) onWrite() else expanded = true },
+            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+            text = { Text(stringResource(R.string.action_new_recipe)) },
+            shape = CircleShape,
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.action_write)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_edit_note), contentDescription = null) },
+                onClick = {
+                    expanded = false
+                    onWrite()
+                },
+            )
+            if (onScan != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.action_scan)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_document_scanner), contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        onScan()
+                    },
+                )
+            }
         }
     }
 }

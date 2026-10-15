@@ -3,13 +3,18 @@ package com.example.recetario.feature.edit
 import androidx.lifecycle.SavedStateHandle
 import com.example.recetario.MainDispatcherRule
 import com.example.recetario.core.data.FakeRecipeRepository
+import com.example.recetario.core.data.FakeScanRepository
+import com.example.recetario.core.data.RecipeFileStore
 import com.example.recetario.core.data.model.Ingredient
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeCategory
+import com.example.recetario.core.data.model.ScanJobState
 import com.example.recetario.core.data.model.SourceType
 import com.example.recetario.core.data.model.StoredFile
+import java.time.Clock
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -20,6 +25,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EditRecipeViewModelTest {
@@ -27,10 +33,24 @@ class EditRecipeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val repository = FakeRecipeRepository()
+    @get:Rule
+    val folder = TemporaryFolder()
 
-    private fun viewModel(recipeId: Long? = null, handle: SavedStateHandle = SavedStateHandle()) =
-        EditRecipeViewModel(recipeId, handle, repository)
+    private val repository = FakeRecipeRepository()
+    private val scans = FakeScanRepository(repository)
+
+    private fun viewModel(
+        recipeId: Long? = null,
+        handle: SavedStateHandle = SavedStateHandle(),
+        scanJobId: Long? = null,
+    ) = EditRecipeViewModel(
+        recipeId = recipeId,
+        scanJobId = scanJobId,
+        savedStateHandle = handle,
+        repository = repository,
+        scans = scans,
+        fileStore = RecipeFileStore(folder.root, StandardTestDispatcher(), Clock.systemUTC()),
+    )
 
     private fun TestScope.effectsOf(viewModel: EditRecipeViewModel): List<EditRecipeEffect> =
         mutableListOf<EditRecipeEffect>().also { effects ->
@@ -267,5 +287,64 @@ class EditRecipeViewModelTest {
         assertEquals("Pozole", restored.uiState.value.form.name)
         assertTrue(restored.uiState.value.hasChanges)
         assertEquals(FieldError.OutOfRange, restored.uiState.value.errors[FormField.Servings])
+    }
+
+    @Test
+    fun reviewingAScanFillsTheFormWithTheTranscription() = runTest {
+        val job = scans.add(
+            state = ScanJobState.ReadyForReview,
+            resultJson = """{"titulo":"Flan de la abuela","porciones":6,"ingredientes":[{"texto_original":"4 huev[?]"}],"pasos":["Batir."]}""",
+        )
+        val viewModel = viewModel(scanJobId = job.id)
+        advanceUntilIdle()
+
+        val state = viewModel.uiState.value
+        assertTrue(state.isReview)
+        assertEquals("Flan de la abuela", state.form.name)
+        assertEquals("6", state.form.servings)
+        assertEquals(listOf("4 huev[?]"), viewModel.ingredientTexts())
+        assertEquals(1, state.uncertainWords)
+        assertEquals(1, state.scanPages.size)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun confirmingAReviewSavesADigitizedRecipeAndEmptiesTheTray() = runTest {
+        val job = scans.add(state = ScanJobState.ReadyForReview, resultJson = """{"titulo":"Flan"}""")
+        val viewModel = viewModel(scanJobId = job.id)
+        val effects = effectsOf(viewModel)
+        advanceUntilIdle()
+
+        viewModel.onSave()
+        advanceUntilIdle()
+
+        val saved = effects.filterIsInstance<EditRecipeEffect.Saved>().single()
+        val recipe = repository.recipe(saved.recipeId)
+        assertEquals("Flan", recipe?.name)
+        assertEquals(SourceType.Digitized, recipe?.sourceType)
+        assertEquals(job.pages, recipe?.scanPages)
+        assertNull(scans.job(job.id))
+    }
+
+    @Test
+    fun closingAReviewWithoutSavingKeepsTheScanInTheTray() = runTest {
+        val job = scans.add(state = ScanJobState.ReadyForReview, resultJson = """{"titulo":"Flan"}""")
+        val viewModel = viewModel(scanJobId = job.id)
+        advanceUntilIdle()
+
+        viewModel.onNameChange("Flan napolitano")
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.hasChanges)
+        assertEquals(ScanJobState.ReadyForReview, scans.job(job.id)?.state)
+        assertNull(repository.recipe(1))
+    }
+
+    @Test
+    fun aDiscardedScanCannotBeReviewed() = runTest {
+        val viewModel = viewModel(scanJobId = 99)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.notFound)
     }
 }

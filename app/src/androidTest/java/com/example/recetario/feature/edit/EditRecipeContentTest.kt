@@ -1,6 +1,7 @@
 package com.example.recetario.feature.edit
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -11,6 +12,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.recetario.R
 import com.example.recetario.ui.theme.RecetarioTheme
+import java.io.File
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentMapOf
 import org.junit.Assert.assertEquals
@@ -118,5 +120,22 @@ class EditRecipeContentTest {
         compose.onNodeWithContentDescription(context.getString(R.string.action_close)).performClick()
 
         assertEquals(1, closes)
+    }
+
+    @Test
+    fun aReviewPointsOutTheWordsThatWereNotReadClearly() {
+        show(
+            EditRecipeUiState(
+                isNew = true,
+                isReview = true,
+                loading = false,
+                form = form,
+                scanPages = persistentListOf(File(context.cacheDir, "missing.jpg")),
+                uncertainWords = 2,
+            ),
+        )
+
+        compose.onNodeWithText(context.getString(R.string.review_title)).assertIsDisplayed()
+        compose.onNodeWithText(context.resources.getQuantityString(R.plurals.review_uncertain_words, 2, 2)).assertIsDisplayed()
     }
 }

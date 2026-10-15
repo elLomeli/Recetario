@@ -21,6 +21,8 @@ abstract class RecetarioDatabase : RoomDatabase() {
 
     abstract fun recipeDao(): RecipeDao
 
+    abstract fun scanDao(): ScanDao
+
     companion object {
         const val NAME = "recetario.db"
     }

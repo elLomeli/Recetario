@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.work.WorkManager
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -22,6 +23,9 @@ abstract class DataModule {
     @Binds
     abstract fun bindRecipeRepository(impl: RoomRecipeRepository): RecipeRepository
 
+    @Binds
+    abstract fun bindScanRepository(impl: RoomScanRepository): ScanRepository
+
     companion object {
 
         @Provides
@@ -36,6 +40,9 @@ abstract class DataModule {
         @Singleton
         fun providePreferencesDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
             PreferenceDataStoreFactory.create(produceFile = { context.preferencesDataStoreFile(PREFERENCES_NAME) })
+
+        @Provides
+        fun provideWorkManager(@ApplicationContext context: Context): WorkManager = WorkManager.getInstance(context)
 
         private const val PREFERENCES_NAME = "recetario"
     }

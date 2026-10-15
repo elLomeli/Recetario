@@ -2,6 +2,7 @@ package com.example.recetario
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
@@ -35,6 +37,8 @@ import com.example.recetario.debug.DebugToolsButton
 import com.example.recetario.feature.detail.CookingModeScreen
 import com.example.recetario.feature.edit.EditRecipeScreen
 import com.example.recetario.feature.list.RecipesScreen
+import com.example.recetario.feature.review.ReviewInboxScreen
+import com.example.recetario.feature.settings.SettingsScreen
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -47,7 +51,13 @@ data object FavoritesRoute
 data class CookingRoute(val recipeId: Long, val servings: Int? = null)
 
 @Serializable
-data class EditRecipeRoute(val recipeId: Long? = null)
+data object ReviewInboxRoute
+
+@Serializable
+data object SettingsRoute
+
+@Serializable
+data class EditRecipeRoute(val recipeId: Long? = null, val scanJobId: Long? = null)
 
 private const val SAVED_RECIPE_KEY = "saved_recipe_id"
 
@@ -59,11 +69,15 @@ private enum class TopLevelDestination(
 ) {
     Recipes(RecipesRoute, R.drawable.ic_menu_book, R.drawable.ic_menu_book, R.string.nav_recipes),
     Favorites(FavoritesRoute, R.drawable.ic_favorite, R.drawable.ic_favorite_filled, R.string.nav_favorites),
+    Review(ReviewInboxRoute, R.drawable.ic_inbox, R.drawable.ic_inbox, R.string.nav_review),
+    Settings(SettingsRoute, R.drawable.ic_settings, R.drawable.ic_settings, R.string.nav_settings),
 }
 
 @Composable
 fun RecetarioApp(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    val appViewModel = hiltViewModel<RecetarioAppViewModel>()
+    val inboxCount by appViewModel.inboxCount.collectAsStateWithLifecycle()
     val currentEntry by navController.currentBackStackEntryAsState()
     val destination = currentEntry?.destination
     val fullScreen = destination?.hasRoute(CookingRoute::class) == true || destination?.hasRoute(EditRecipeRoute::class) == true
@@ -75,6 +89,10 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
     }
     val openCooking = { recipeId: Long, servings: Int? -> navController.navigate(CookingRoute(recipeId, servings)) }
     val openEditor = { recipeId: Long? -> navController.navigate(EditRecipeRoute(recipeId)) }
+    val showRecipe = { recipeId: Long ->
+        navController.navigateToTopLevel(RecipesRoute)
+        navController.getBackStackEntry<RecipesRoute>().savedStateHandle[SAVED_RECIPE_KEY] = recipeId
+    }
     val shortcuts = LocalAppShortcuts.current
     val canCreate by rememberUpdatedState(onTopLevel)
     LaunchedEffect(shortcuts) {
@@ -97,6 +115,11 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
                             )
                         },
                         label = { Text(stringResource(topLevel.label)) },
+                        badge = if (topLevel == TopLevelDestination.Review && inboxCount > 0) {
+                            { Badge { Text(inboxCount.toString()) } }
+                        } else {
+                            null
+                        },
                         navigationSuiteType = suiteType,
                     )
                 }
@@ -128,9 +151,23 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
                         onSavedRecipeShown = { entry.savedStateHandle[SAVED_RECIPE_KEY] = null },
                     )
                 }
+                composable<ReviewInboxRoute> { entry ->
+                    val savedRecipeId by entry.savedRecipeId()
+                    ReviewInboxScreen(
+                        onReview = { jobId -> navController.navigate(EditRecipeRoute(scanJobId = jobId)) },
+                        onViewRecipe = showRecipe,
+                        savedRecipeId = savedRecipeId,
+                        onSavedRecipeShown = { entry.savedStateHandle[SAVED_RECIPE_KEY] = null },
+                    )
+                }
+                composable<SettingsRoute> {
+                    SettingsScreen()
+                }
                 composable<EditRecipeRoute> { entry ->
+                    val route = entry.toRoute<EditRecipeRoute>()
                     EditRecipeScreen(
-                        recipeId = entry.toRoute<EditRecipeRoute>().recipeId,
+                        recipeId = route.recipeId,
+                        scanJobId = route.scanJobId,
                         onClose = { navController.popBackStack() },
                         onSaved = { recipeId ->
                             navController.previousBackStackEntry?.savedStateHandle?.set(SAVED_RECIPE_KEY, recipeId)

@@ -1,6 +1,19 @@
 package com.example.recetario.feature.edit
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
+import com.example.recetario.core.ai.domain.TranscriptionParser
+import com.example.recetario.core.ui.PhotoPrint
+import com.example.recetario.feature.detail.ScanPager
+import com.example.recetario.feature.detail.ScanViewer
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
@@ -100,15 +113,16 @@ import kotlinx.coroutines.launch
 
 private const val LINES_WEIGHT = 1.2f
 private val TwoColumnMinWidth = 840.dp
+private val SideBySideMinWidth = 900.dp
 private val PageMaxWidth = 1200.dp
 private val NumberFieldMinWidth = 140.dp
 private val DraggedElevation = 6.dp
 private val ProgressStrokeWidth = 2.dp
 
 @Composable
-fun EditRecipeScreen(recipeId: Long?, onClose: () -> Unit, onSaved: (Long) -> Unit) {
+fun EditRecipeScreen(recipeId: Long?, onClose: () -> Unit, onSaved: (Long) -> Unit, scanJobId: Long? = null) {
     val viewModel = hiltViewModel<EditRecipeViewModel, EditRecipeViewModel.Factory>(
-        creationCallback = { factory -> factory.create(recipeId) },
+        creationCallback = { factory -> factory.create(recipeId, scanJobId) },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
@@ -170,7 +184,11 @@ fun EditRecipeContent(
                 .fillMaxSize(),
         ) {
             EditHeader(
-                isNew = state.isNew,
+                title = when {
+                    state.isReview -> R.string.review_title
+                    state.isNew -> R.string.action_new_recipe
+                    else -> R.string.edit_title_edit
+                },
                 saving = state.saving,
                 canSave = !state.loading && !state.notFound,
                 onClose = { if (askBeforeClosing) confirmingDiscard = true else onClose() },
@@ -189,6 +207,7 @@ fun EditRecipeContent(
                         onAction = onClose,
                     )
                 }
+                state.scanPages.isNotEmpty() -> ReviewBody(state, actions)
                 else -> RecipeFormContent(form = state.form, errors = state.errors, focus = state.focus, actions = actions)
             }
         }
@@ -216,7 +235,7 @@ fun EditRecipeContent(
 }
 
 @Composable
-private fun EditHeader(isNew: Boolean, saving: Boolean, canSave: Boolean, onClose: () -> Unit, onSave: () -> Unit) {
+private fun EditHeader(@StringRes title: Int, saving: Boolean, canSave: Boolean, onClose: () -> Unit, onSave: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -233,7 +252,7 @@ private fun EditHeader(isNew: Boolean, saving: Boolean, canSave: Boolean, onClos
             Icon(painterResource(R.drawable.ic_close), contentDescription = stringResource(R.string.action_close))
         }
         Text(
-            text = stringResource(if (isNew) R.string.action_new_recipe else R.string.edit_title_edit),
+            text = stringResource(title),
             style = MaterialTheme.typography.titleLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -254,6 +273,63 @@ private fun EditHeader(isNew: Boolean, saving: Boolean, canSave: Boolean, onClos
             Text(stringResource(R.string.action_save))
         }
     }
+}
+
+@Composable
+private fun ReviewBody(state: EditRecipeUiState, actions: RecipeFormActions) {
+    var viewingScan by rememberSaveable { mutableStateOf(false) }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val sideBySide = maxWidth >= SideBySideMinWidth
+        Column(modifier = Modifier.fillMaxSize()) {
+            FlowRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = MaterialTheme.spacing.lg, vertical = MaterialTheme.spacing.xs),
+                horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
+                verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = if (state.uncertainWords > 0) {
+                        pluralStringResource(R.plurals.review_uncertain_words, state.uncertainWords, state.uncertainWords)
+                    } else {
+                        stringResource(R.string.review_check_hint)
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (!sideBySide) {
+                    OutlinedButton(onClick = { viewingScan = true }) {
+                        Icon(painterResource(R.drawable.ic_document_scanner), contentDescription = null)
+                        Spacer(Modifier.width(MaterialTheme.spacing.xs))
+                        Text(stringResource(R.string.review_view_scan))
+                    }
+                }
+            }
+            if (sideBySide) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    PhotoPrint(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(start = MaterialTheme.spacing.lg, bottom = MaterialTheme.spacing.lg),
+                    ) {
+                        ScanPager(pages = state.scanPages, modifier = Modifier.fillMaxSize())
+                    }
+                    RecipeFormContent(
+                        form = state.form,
+                        errors = state.errors,
+                        focus = state.focus,
+                        actions = actions,
+                        modifier = Modifier.weight(LINES_WEIGHT),
+                    )
+                }
+            } else {
+                RecipeFormContent(form = state.form, errors = state.errors, focus = state.focus, actions = actions)
+            }
+        }
+    }
+    if (viewingScan) ScanViewer(pages = state.scanPages, initialPage = 0, onDismiss = { viewingScan = false })
 }
 
 @Composable
@@ -319,6 +395,7 @@ private fun GeneralFields(
             onValueChange = actions::onNameChange,
             label = { Text(stringResource(R.string.edit_name_label)) },
             textStyle = MaterialTheme.typography.titleLarge,
+            visualTransformation = rememberUncertainHighlight(),
             singleLine = true,
             isError = nameError != null,
             supportingText = nameError?.let { { Text(errorMessage(it, maxLength = RecipeValidator.MAX_NAME_LENGTH)) } },
@@ -439,6 +516,7 @@ private fun StoryFields(
             onValueChange = actions::onOriginChange,
             label = { Text(stringResource(R.string.edit_origin_label)) },
             placeholder = { Text(stringResource(R.string.edit_origin_placeholder)) },
+            visualTransformation = rememberUncertainHighlight(),
             singleLine = true,
             isError = originError != null,
             supportingText = originError?.let { { Text(errorMessage(it, maxLength = RecipeValidator.MAX_ORIGIN_LENGTH)) } },
@@ -452,6 +530,7 @@ private fun StoryFields(
             value = form.notes,
             onValueChange = actions::onNotesChange,
             label = { Text(stringResource(R.string.edit_notes_label)) },
+            visualTransformation = rememberUncertainHighlight(),
             minLines = 4,
             isError = notesError != null,
             supportingText = notesError?.let { { Text(errorMessage(it, maxLength = RecipeValidator.MAX_NOTES_LENGTH)) } },
@@ -555,6 +634,7 @@ private fun LineRow(
             placeholder = {
                 Text(stringResource(if (ingredient) R.string.edit_ingredient_placeholder else R.string.edit_step_placeholder))
             },
+            visualTransformation = rememberUncertainHighlight(),
             singleLine = ingredient,
             minLines = if (ingredient) 1 else 2,
             isError = error != null,
@@ -594,6 +674,31 @@ private fun LineRow(
             )
         }
     }
+}
+
+@Composable
+private fun rememberUncertainHighlight(): VisualTransformation {
+    val background = MaterialTheme.colorScheme.tertiaryContainer
+    val foreground = MaterialTheme.colorScheme.onTertiaryContainer
+    return remember(background, foreground) {
+        UncertainWordsHighlight(SpanStyle(background = background, color = foreground))
+    }
+}
+
+private class UncertainWordsHighlight(private val style: SpanStyle) : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        val ranges = TranscriptionParser.uncertainWords(text.text).toList()
+        if (ranges.isEmpty()) return TransformedText(text, OffsetMapping.Identity)
+        val highlighted = buildAnnotatedString {
+            append(text)
+            ranges.forEach { addStyle(style, it.first, it.last + 1) }
+        }
+        return TransformedText(highlighted, OffsetMapping.Identity)
+    }
+
+    override fun equals(other: Any?): Boolean = other is UncertainWordsHighlight && other.style == style
+
+    override fun hashCode(): Int = style.hashCode()
 }
 
 private fun moveAction(label: String, move: () -> Unit) = CustomAccessibilityAction(label) {

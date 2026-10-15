@@ -2,6 +2,7 @@ package com.example.recetario.feature.edit
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
+import com.example.recetario.core.ai.domain.TranscriptionParser
 import com.example.recetario.core.data.domain.IngredientParser
 import com.example.recetario.core.data.domain.RecipeError
 import com.example.recetario.core.data.domain.RecipeValidator
@@ -131,6 +132,10 @@ data class RecipeForm(
             }
         }.distinctBy { it.first }.toMap().toImmutableMap()
 }
+
+fun RecipeForm.uncertainWords(): Int =
+    (listOf(name, origin, notes) + ingredients.map { it.text } + steps.map { it.text })
+        .sumOf { TranscriptionParser.uncertainWords(it).count() }
 
 fun Recipe.toForm(): RecipeForm {
     var nextId = 0L

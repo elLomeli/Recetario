@@ -152,3 +152,8 @@ data class RecipeSummaryRow(
     val favorite: Boolean,
     val sourceType: SourceType,
 )
+
+data class ScanJobWithPages(
+    @Embedded val job: ScanJobEntity,
+    @Relation(parentColumn = "id", entityColumn = "job_id") val pages: List<ScanPageEntity>,
+)
