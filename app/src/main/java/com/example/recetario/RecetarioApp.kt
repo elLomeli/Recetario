@@ -34,9 +34,11 @@ import com.example.recetario.core.ui.AppShortcut
 import com.example.recetario.core.ui.LocalAppShortcuts
 import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.debug.DebugToolsButton
+import com.example.recetario.feature.book.BookScreen
+import com.example.recetario.feature.book.ShelfScreen
 import com.example.recetario.feature.detail.CookingModeScreen
+import com.example.recetario.feature.detail.RecipeScreen
 import com.example.recetario.feature.edit.EditRecipeScreen
-import com.example.recetario.feature.list.RecipesScreen
 import com.example.recetario.feature.photo.PhotoEditorScreen
 import com.example.recetario.feature.review.ReviewInboxScreen
 import com.example.recetario.feature.settings.SettingsScreen
@@ -61,10 +63,16 @@ data object SettingsRoute
 data class PhotoEditorRoute(val recipeId: Long)
 
 @Serializable
-data class EditRecipeRoute(val recipeId: Long? = null, val scanJobId: Long? = null)
+data class EditRecipeRoute(val recipeId: Long? = null, val scanJobId: Long? = null, val cookbookId: Long? = null)
+
+@Serializable
+data class BookRoute(val cookbookId: Long)
+
+@Serializable
+data class RecipeRoute(val recipeId: Long, val openPhotos: Boolean = false)
 
 private const val SAVED_RECIPE_KEY = "saved_recipe_id"
-private const val PHOTO_RECIPE_KEY = "photo_recipe_id"
+private const val PHOTOS_OPENED_KEY = "photos_opened"
 
 private enum class TopLevelDestination(
     val route: Any,
@@ -85,7 +93,13 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
     val inboxCount by appViewModel.inboxCount.collectAsStateWithLifecycle()
     val currentEntry by navController.currentBackStackEntryAsState()
     val destination = currentEntry?.destination
-    val fullScreen = listOf(CookingRoute::class, EditRecipeRoute::class, PhotoEditorRoute::class)
+    val fullScreen = listOf(
+        CookingRoute::class,
+        EditRecipeRoute::class,
+        PhotoEditorRoute::class,
+        BookRoute::class,
+        RecipeRoute::class,
+    )
         .any { destination?.hasRoute(it) == true }
     val onTopLevel = TopLevelDestination.entries.any { destination?.hasRoute(it.route::class) == true }
     val suiteType = if (fullScreen) {
@@ -96,10 +110,8 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
     val openCooking = { recipeId: Long, servings: Int? -> navController.navigate(CookingRoute(recipeId, servings)) }
     val openEditor = { recipeId: Long? -> navController.navigate(EditRecipeRoute(recipeId)) }
     val openPhotoEditor = { recipeId: Long -> navController.navigate(PhotoEditorRoute(recipeId)) }
-    val addPhoto = { recipeId: Long ->
-        navController.navigateToTopLevel(RecipesRoute)
-        navController.getBackStackEntry<RecipesRoute>().savedStateHandle[PHOTO_RECIPE_KEY] = recipeId
-    }
+    val openRecipe = { recipeId: Long -> navController.navigate(RecipeRoute(recipeId)) }
+    val addPhoto = { recipeId: Long -> navController.navigate(RecipeRoute(recipeId, openPhotos = true)) }
     val shortcuts = LocalAppShortcuts.current
     val canCreate by rememberUpdatedState(onTopLevel)
     LaunchedEffect(shortcuts) {
@@ -136,30 +148,40 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
             containerColor = Color.Transparent,
         ) {
             NavHost(navController = navController, startDestination = RecipesRoute) {
-                composable<RecipesRoute> { entry ->
-                    val savedRecipeId by entry.savedRecipeId()
-                    val photoRecipeId by entry.savedStateHandle.getStateFlow<Long?>(PHOTO_RECIPE_KEY, null)
-                        .collectAsStateWithLifecycle()
-                    RecipesScreen(
-                        onEditPhoto = openPhotoEditor,
-                        photoRecipeId = photoRecipeId,
-                        onPhotoRecipeShown = { entry.savedStateHandle[PHOTO_RECIPE_KEY] = null },
-                        favoritesTab = false,
-                        onCook = openCooking,
-                        onEdit = openEditor,
-                        onNewRecipe = { openEditor(null) },
-                        savedRecipeId = savedRecipeId,
-                        onSavedRecipeShown = { entry.savedStateHandle[SAVED_RECIPE_KEY] = null },
+                composable<RecipesRoute> {
+                    ShelfScreen(
+                        onOpen = { cookbookId -> navController.navigate(BookRoute(cookbookId)) },
                         headerAction = { DebugToolsButton() },
                     )
                 }
-                composable<FavoritesRoute> { entry ->
+                composable<BookRoute> { entry ->
+                    val cookbookId = entry.toRoute<BookRoute>().cookbookId
                     val savedRecipeId by entry.savedRecipeId()
-                    RecipesScreen(
-                        favoritesTab = true,
-                        onEditPhoto = openPhotoEditor,
+                    BookScreen(
+                        cookbookId = cookbookId,
+                        onOpenRecipe = openRecipe,
+                        onBack = { navController.popBackStack() },
+                        onNewRecipe = { navController.navigate(EditRecipeRoute(cookbookId = cookbookId)) },
+                        savedRecipeId = savedRecipeId,
+                        onSavedRecipeShown = { entry.savedStateHandle[SAVED_RECIPE_KEY] = null },
+                    )
+                }
+                composable<FavoritesRoute> {
+                    BookScreen(cookbookId = null, onOpenRecipe = openRecipe)
+                }
+                composable<RecipeRoute> { entry ->
+                    val route = entry.toRoute<RecipeRoute>()
+                    val savedRecipeId by entry.savedRecipeId()
+                    val photosOpened by entry.savedStateHandle.getStateFlow(PHOTOS_OPENED_KEY, false)
+                        .collectAsStateWithLifecycle()
+                    RecipeScreen(
+                        recipeId = route.recipeId,
+                        onClose = { navController.popBackStack() },
                         onCook = openCooking,
                         onEdit = openEditor,
+                        onEditPhoto = openPhotoEditor,
+                        openPhotos = route.openPhotos && !photosOpened,
+                        onPhotosOpened = { entry.savedStateHandle[PHOTOS_OPENED_KEY] = true },
                         savedRecipeId = savedRecipeId,
                         onSavedRecipeShown = { entry.savedStateHandle[SAVED_RECIPE_KEY] = null },
                     )
@@ -181,6 +203,7 @@ fun RecetarioApp(modifier: Modifier = Modifier) {
                     EditRecipeScreen(
                         recipeId = route.recipeId,
                         scanJobId = route.scanJobId,
+                        cookbookId = route.cookbookId,
                         onClose = { navController.popBackStack() },
                         onSaved = { recipeId ->
                             navController.previousBackStackEntry?.savedStateHandle?.set(SAVED_RECIPE_KEY, recipeId)

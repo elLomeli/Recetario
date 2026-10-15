@@ -127,6 +127,46 @@ data class ScanPageEntity(
     @Embedded(prefix = "file_") val file: FileRef,
 )
 
+@Entity(tableName = "cookbooks")
+data class CookbookEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val color: String,
+    val position: Int,
+)
+
+@Entity(
+    tableName = "cookbook_recipes",
+    primaryKeys = ["cookbook_id", "recipe_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = CookbookEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["cookbook_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+        ForeignKey(
+            entity = RecipeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recipe_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("recipe_id")],
+)
+data class CookbookRecipeEntity(
+    @ColumnInfo(name = "cookbook_id") val cookbookId: Long,
+    @ColumnInfo(name = "recipe_id") val recipeId: Long,
+)
+
+data class CookbookRow(
+    val id: Long,
+    val name: String,
+    val color: String,
+    val position: Int,
+    val recipeCount: Int,
+)
+
 @Fts4(tokenizer = FtsOptions.TOKENIZER_UNICODE61, tokenizerArgs = ["remove_diacritics=2"])
 @Entity(tableName = "recipes_fts")
 data class RecipeFtsEntity(
@@ -140,6 +180,13 @@ data class RecipeWithDetails(
     @Relation(parentColumn = "id", entityColumn = "recipe_id") val ingredients: List<IngredientEntity>,
     @Relation(parentColumn = "id", entityColumn = "recipe_id") val steps: List<StepEntity>,
     @Relation(parentColumn = "id", entityColumn = "recipe_id") val scanPages: List<ScanPageEntity>,
+    @Relation(
+        parentColumn = "id",
+        entityColumn = "recipe_id",
+        entity = CookbookRecipeEntity::class,
+        projection = ["cookbook_id"],
+    )
+    val cookbookIds: List<Long>,
 )
 
 data class RecipeSummaryRow(

@@ -8,6 +8,7 @@ import com.example.recetario.core.data.RecipeFileStore
 import com.example.recetario.core.data.RecipeRepository
 import com.example.recetario.core.data.domain.IngredientQuantity
 import com.example.recetario.core.data.domain.RecipeValidator
+import com.example.recetario.core.data.model.Cookbook
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.data.model.SourceType
@@ -15,9 +16,12 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
 import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.PersistentSet
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.collections.immutable.toImmutableList
+import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -55,6 +59,7 @@ data class RecipeDetail(
     val notes: String,
     val origin: String,
     val scanPages: ImmutableList<File>,
+    val cookbookIds: ImmutableSet<Long> = persistentSetOf(),
 ) {
     val totalMinutes: Int?
         get() = if (prepMinutes == null && cookMinutes == null) null else (prepMinutes ?: 0) + (cookMinutes ?: 0)
@@ -113,6 +118,15 @@ class RecipeDetailViewModel @Inject constructor(
                 is LoadedRecipe.Found -> RecipeDetailUiState.Content(loaded.recipe.toDetail(servings, checked))
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), RecipeDetailUiState.NoSelection)
+
+    val cookbooks: StateFlow<ImmutableList<Cookbook>> = repository.observeCookbooks()
+        .map { it.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), persistentListOf())
+
+    fun onCookbooksChanged(cookbookIds: Set<Long>) {
+        val id = recipeId.value ?: return
+        viewModelScope.launch { repository.setCookbooks(id, cookbookIds) }
+    }
 
     fun select(id: Long?) {
         if (recipeId.value == id) return
@@ -190,6 +204,7 @@ class RecipeDetailViewModel @Inject constructor(
             notes = notes,
             origin = origin,
             scanPages = scanPages.map { fileStore.scanFile(it.name) }.toImmutableList(),
+            cookbookIds = cookbookIds.toImmutableSet(),
         )
     }
 

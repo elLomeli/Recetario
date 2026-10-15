@@ -1,5 +1,6 @@
 package com.example.recetario.core.backup
 
+import com.example.recetario.core.backup.domain.BackupContent
 import com.example.recetario.core.backup.domain.BackupFile
 import com.example.recetario.core.backup.domain.BackupFormat
 import com.example.recetario.core.backup.domain.BackupPlanner
@@ -71,7 +72,8 @@ class BackupManager @Inject constructor(
         val exportName = BackupFormat.exportName(LocalDate.now(clock))
         val export = temporaryFile(exportName)
         try {
-            withContext(ioDispatcher) { export.writeText(BackupFormat.encode(recipes, clock.instant())) }
+            val cookbooks = repository.allCookbooks()
+            withContext(ioDispatcher) { export.writeText(BackupFormat.encode(recipes, clock.instant(), cookbooks)) }
             val local = recipes.flatMap { it.backupFiles() }.filter { localFile(it).isFile }
             val remoteFiles = snapshot.images + snapshot.scans
             val pending = BackupPlanner.toUpload(local, remoteFiles)
@@ -92,7 +94,7 @@ class BackupManager @Inject constructor(
             snapshot.exports.filter { it.name !in kept }.forEach { client.delete(it.id) }
             val referenced = local.map { it.name }.toMutableSet()
             snapshot.exports.filter { it.name in kept && it.name != exportName }.forEach { older ->
-                readExport(older)?.let { referenced += it.flatMap { recipe -> recipe.backupFiles() }.map(BackupFile::name) }
+                readExport(older)?.let { referenced += it.recipes.flatMap { recipe -> recipe.backupFiles() }.map(BackupFile::name) }
             }
             BackupPlanner.unreferenced(remoteFiles, referenced).forEach { client.delete(it.id) }
             preferences.setLastBackupAt(clock.instant())
@@ -108,11 +110,13 @@ class BackupManager @Inject constructor(
     suspend fun restore(entry: BackupEntry): Int = mutex.withLock {
         val snapshot = client.snapshot()
         val export = snapshot.exports.firstOrNull { it.id == entry.id } ?: throw InvalidBackupException()
-        val recipes = readExport(export) ?: throw InvalidBackupException()
+        val content = readExport(export) ?: throw InvalidBackupException()
         val remoteByName = (snapshot.images + snapshot.scans).associateBy { it.name }
         try {
-            val restored = recipes.map { recipe -> recipe.withAvailableFiles { file -> fetch(file, remoteByName[file.name]) } }
-            repository.replaceAll(restored)
+            val restored = content.recipes.map { recipe ->
+                recipe.withAvailableFiles { file -> fetch(file, remoteByName[file.name]) }
+            }
+            repository.replaceAll(restored, content.cookbooks)
             restored.size
         } catch (e: IllegalArgumentException) {
             throw InvalidBackupException(e)
@@ -146,7 +150,7 @@ class BackupManager @Inject constructor(
         }
     }
 
-    private suspend fun readExport(remote: RemoteFile): List<Recipe>? {
+    private suspend fun readExport(remote: RemoteFile): BackupContent? {
         val file = temporaryFile(remote.name)
         return try {
             client.download(remote.id, file)

@@ -101,7 +101,7 @@ import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.ReorderableColumn
 import com.example.recetario.core.ui.cardStock
 import com.example.recetario.core.ui.labelRes
-import com.example.recetario.feature.list.CenteredMessage
+import com.example.recetario.core.ui.CenteredMessage
 import com.example.recetario.ui.theme.HandwrittenNumberTextStyle
 import com.example.recetario.ui.theme.RecetarioTheme
 import com.example.recetario.ui.theme.spacing
@@ -120,9 +120,15 @@ private val DraggedElevation = 6.dp
 private val ProgressStrokeWidth = 2.dp
 
 @Composable
-fun EditRecipeScreen(recipeId: Long?, onClose: () -> Unit, onSaved: (Long) -> Unit, scanJobId: Long? = null) {
+fun EditRecipeScreen(
+    recipeId: Long?,
+    onClose: () -> Unit,
+    onSaved: (Long) -> Unit,
+    scanJobId: Long? = null,
+    cookbookId: Long? = null,
+) {
     val viewModel = hiltViewModel<EditRecipeViewModel, EditRecipeViewModel.Factory>(
-        creationCallback = { factory -> factory.create(recipeId, scanJobId) },
+        creationCallback = { factory -> factory.create(recipeId, scanJobId, cookbookId) },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }

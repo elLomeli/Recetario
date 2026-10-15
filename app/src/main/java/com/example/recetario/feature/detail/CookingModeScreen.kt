@@ -49,8 +49,7 @@ import com.example.recetario.core.ui.IndexCard
 import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RuledLine
-import com.example.recetario.core.ui.SHORT_ANIMATION_MS
-import com.example.recetario.feature.list.CenteredMessage
+import com.example.recetario.core.ui.CenteredMessage
 import com.example.recetario.ui.theme.CookingIngredientTextStyle
 import com.example.recetario.ui.theme.CookingStepLargeTextStyle
 import com.example.recetario.ui.theme.CookingStepTextStyle
@@ -60,6 +59,7 @@ import com.example.recetario.ui.theme.spacing
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.launch
 
+private const val SHORT_ANIMATION_MS = 300
 private const val INGREDIENTS_WEIGHT = 0.4f
 private val SideBySideMinWidth = 720.dp
 private val CookingButtonMinHeight = 72.dp

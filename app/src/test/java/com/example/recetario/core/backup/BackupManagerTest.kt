@@ -7,6 +7,7 @@ import com.example.recetario.core.data.BackupProblem
 import com.example.recetario.core.data.FakeRecipeRepository
 import com.example.recetario.core.data.RecipeFileStore
 import com.example.recetario.core.data.UserPreferencesRepository
+import com.example.recetario.core.data.model.Cookbook
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.StoredFile
 import java.io.File
@@ -178,6 +179,20 @@ class BackupManagerTest {
             assertTrue(fileStore.originalImageFile(requireNotNull(recipe.originalImage).name).isFile)
             assertTrue(fileStore.scanFile(recipe.scanPages.single().name).isFile)
         }
+    }
+
+    @Test
+    fun restoringBringsBackTheCookbooksOfEachRecipe() = runTest {
+        val manager = manager()
+        val desserts = repository.saveCookbook(Cookbook(name = "Postres", position = 1))
+        val flan = repository.add(Recipe(name = "Flan", cookbookIds = setOf(desserts)))
+        manager.backUp()
+        repository.replaceAll(listOf(Recipe(id = 50, name = "Receta nueva")))
+
+        manager.restore(manager.backups().single())
+
+        assertEquals(listOf(Cookbook.DEFAULT_NAME, "Postres"), repository.allCookbooks().map { it.name })
+        assertEquals(setOf(desserts), repository.getRecipe(flan.id)?.cookbookIds)
     }
 
     @Test

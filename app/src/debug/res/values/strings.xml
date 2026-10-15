@@ -16,7 +16,6 @@
     <string name="catalog_section_buttons">Botones</string>
     <string name="catalog_section_chips">Chips y filtros</string>
     <string name="catalog_section_fields">Búsqueda y campos</string>
-    <string name="catalog_section_card">Tarjeta de receta</string>
     <string name="catalog_section_notices">Avisos y estados</string>
     <string name="catalog_section_navigation">Navegación</string>
     <string name="catalog_section_controls">Controles</string>

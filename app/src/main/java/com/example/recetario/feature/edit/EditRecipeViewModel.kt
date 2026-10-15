@@ -62,6 +62,7 @@ private class RemovedLine(val kind: LineKind, val index: Int, val line: FormLine
 class EditRecipeViewModel @AssistedInject constructor(
     @Assisted("recipeId") private val recipeId: Long?,
     @Assisted("scanJobId") private val scanJobId: Long?,
+    @Assisted("cookbookId") private val cookbookId: Long?,
     private val savedStateHandle: SavedStateHandle,
     private val repository: RecipeRepository,
     private val scans: ScanRepository,
@@ -172,7 +173,7 @@ class EditRecipeViewModel @AssistedInject constructor(
                 val id = if (scanJobId != null) {
                     scans.complete(scanJobId, current.form.toRecipe(Recipe(name = "", sourceType = SourceType.Digitized)))
                 } else {
-                    val base = recipeId?.let { repository.getRecipe(it) } ?: Recipe(name = "")
+                    val base = recipeId?.let { repository.getRecipe(it) } ?: Recipe(name = "", cookbookIds = setOfNotNull(cookbookId))
                     repository.save(current.form.toRecipe(base))
                 }
                 if (id == null) {
@@ -264,7 +265,11 @@ class EditRecipeViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(@Assisted("recipeId") recipeId: Long?, @Assisted("scanJobId") scanJobId: Long?): EditRecipeViewModel
+        fun create(
+            @Assisted("recipeId") recipeId: Long?,
+            @Assisted("scanJobId") scanJobId: Long?,
+            @Assisted("cookbookId") cookbookId: Long?,
+        ): EditRecipeViewModel
     }
 
     private companion object {

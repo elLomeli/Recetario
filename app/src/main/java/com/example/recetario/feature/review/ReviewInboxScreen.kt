@@ -66,7 +66,7 @@ import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.PhotoPrint
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.quotaResetText
-import com.example.recetario.feature.list.CenteredMessage
+import com.example.recetario.core.ui.CenteredMessage
 import com.example.recetario.feature.scan.ScanHost
 import com.example.recetario.ui.theme.RecetarioTheme
 import com.example.recetario.ui.theme.spacing

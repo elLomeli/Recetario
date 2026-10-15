@@ -102,11 +102,11 @@ fun RuledLine(modifier: Modifier = Modifier) {
 }
 
 @Composable
-fun Ornament(modifier: Modifier = Modifier) {
+fun Ornament(modifier: Modifier = Modifier, tint: Color = MaterialTheme.colorScheme.primary) {
     Icon(
         painter = painterResource(R.drawable.ornament_divider),
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
+        tint = tint,
         modifier = modifier.size(OrnamentWidth, OrnamentHeight),
     )
 }

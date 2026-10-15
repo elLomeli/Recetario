@@ -33,6 +33,7 @@ data class Recipe(
     val scanPages: List<StoredFile> = emptyList(),
     val createdAt: Instant? = null,
     val updatedAt: Instant? = null,
+    val cookbookIds: Set<Long> = emptySet(),
 ) {
     val fileNames: Set<String>
         get() = buildSet {

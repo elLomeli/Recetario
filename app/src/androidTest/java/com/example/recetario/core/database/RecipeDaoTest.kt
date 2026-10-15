@@ -70,6 +70,7 @@ class RecipeDaoTest {
         ingredients: List<String> = emptyList(),
         steps: List<String> = emptyList(),
         pages: List<String> = emptyList(),
+        cookbookIds: Set<Long> = emptySet(),
     ): Long = dao.saveRecipe(
         recipe = recipe,
         ingredients = ingredients.map {
@@ -77,7 +78,14 @@ class RecipeDaoTest {
         },
         steps = steps.map { StepEntity(recipeId = 0, position = 0, text = it) },
         scanPages = pages.map { ScanPageEntity(recipeId = null, jobId = null, position = 0, file = FileRef(it, "hash", null)) },
+        cookbookIds = cookbookIds,
     )
+
+    private suspend fun cookbook(name: String): Long =
+        dao.saveCookbook(CookbookEntity(name = name, color = "vino", position = 0))
+
+    private suspend fun bookNames(cookbookId: Long?, favoritesOnly: Boolean = false): List<String> =
+        dao.observeBookRecipes(cookbookId, favoritesOnly).first().map { it.recipe.name }
 
     private suspend fun names(
         query: String = "",
@@ -212,5 +220,51 @@ class RecipeDaoTest {
         save(recipe("Pastel"))
 
         assertEquals(setOf("a.webp", "b.webp", "c.jpg"), dao.referencedFileNames().toSet())
+    }
+
+    @Test
+    fun aRecipeWithoutCookbooksGoesToTheFirstOne() = runTest {
+        val id = save(recipe("Flan"))
+
+        val books = dao.observeCookbooks().first()
+        assertEquals(listOf("Mi recetario"), books.map { it.name })
+        assertEquals(listOf(books.single().id), dao.getRecipe(id)?.cookbookIds)
+        assertEquals(1, books.single().recipeCount)
+    }
+
+    @Test
+    fun aRecipeCanLiveInSeveralCookbooks() = runTest {
+        val home = cookbook("Mi recetario")
+        val desserts = cookbook("Postres")
+        save(recipe("Flan", favorite = true), cookbookIds = setOf(home, desserts))
+        save(recipe("Arroz"), cookbookIds = setOf(home))
+
+        assertEquals(listOf("Arroz", "Flan"), bookNames(home))
+        assertEquals(listOf("Flan"), bookNames(desserts))
+        assertEquals(listOf("Flan"), bookNames(null, favoritesOnly = true))
+        assertEquals(listOf(2, 1), dao.observeCookbooks().first().map { it.recipeCount })
+    }
+
+    @Test
+    fun deletingACookbookKeepsItsRecipesInTheFirstOne() = runTest {
+        val home = cookbook("Mi recetario")
+        val desserts = cookbook("Postres")
+        val flan = save(recipe("Flan"), cookbookIds = setOf(desserts))
+        val pastel = save(recipe("Pastel"), cookbookIds = setOf(home, desserts))
+
+        dao.deleteCookbook(desserts)
+
+        assertEquals(listOf("Mi recetario"), dao.observeCookbooks().first().map { it.name })
+        assertEquals(listOf(home), dao.getRecipe(flan)?.cookbookIds)
+        assertEquals(listOf(home), dao.getRecipe(pastel)?.cookbookIds)
+    }
+
+    @Test
+    fun unknownCookbooksAreIgnored() = runTest {
+        val home = cookbook("Mi recetario")
+
+        val id = save(recipe("Flan"), cookbookIds = setOf(home, 99))
+
+        assertEquals(listOf(home), dao.getRecipe(id)?.cookbookIds)
     }
 }

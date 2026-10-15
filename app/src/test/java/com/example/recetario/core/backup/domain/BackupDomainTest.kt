@@ -1,5 +1,7 @@
 package com.example.recetario.core.backup.domain
 
+import com.example.recetario.core.data.model.Cookbook
+import com.example.recetario.core.data.model.CookbookColor
 import com.example.recetario.core.data.model.Ingredient
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeCategory
@@ -35,20 +37,44 @@ class BackupDomainTest {
         scanPages = listOf(StoredFile("page1.jpg", "c3"), StoredFile("page2.jpg", "d4")),
         createdAt = Instant.ofEpochMilli(1_000),
         updatedAt = Instant.ofEpochMilli(2_000),
+        cookbookIds = setOf(1, 2),
+    )
+
+    private val cookbooks = listOf(
+        Cookbook(id = 1, name = "Mi recetario"),
+        Cookbook(id = 2, name = "De la abuela", color = CookbookColor.Forest, position = 1),
     )
 
     @Test
     fun anExportReadsBackWithoutLosingAnything() {
         val recipes = listOf(mole, Recipe(id = 8, name = "Agua de jamaica"))
 
-        val text = BackupFormat.encode(recipes, Instant.ofEpochSecond(5))
+        val text = BackupFormat.encode(recipes, Instant.ofEpochSecond(5), cookbooks)
 
-        assertEquals(recipes, BackupFormat.decode(text))
+        assertEquals(BackupContent(recipes, cookbooks), BackupFormat.decode(text))
+    }
+
+    @Test
+    fun exportsMadeBeforeCookbooksStillRestore() {
+        val text = """{"schemaVersion":1,"createdAt":0,"recipes":[{"id":3,"name":"Flan","category":"postre","sourceType":"manual"}]}"""
+
+        val content = BackupFormat.decode(text)
+
+        assertEquals(listOf("Flan"), content.recipes.map { it.name })
+        assertEquals(emptySet<Long>(), content.recipes.single().cookbookIds)
+        assertEquals(emptyList<Cookbook>(), content.cookbooks)
+    }
+
+    @Test
+    fun repeatedCookbooksAreRejected() {
+        val text = BackupFormat.encode(listOf(mole), Instant.EPOCH, cookbooks + cookbooks.first())
+
+        assertThrows(InvalidBackupException::class.java) { BackupFormat.decode(text) }
     }
 
     @Test
     fun exportsFromANewerVersionAreRejected() {
-        val newer = BackupFormat.encode(listOf(mole), Instant.EPOCH).replace("\"schemaVersion\":1", "\"schemaVersion\":99")
+        val newer = BackupFormat.encode(listOf(mole), Instant.EPOCH).replace("\"schemaVersion\":${BackupFormat.SCHEMA_VERSION}", "\"schemaVersion\":99")
 
         assertThrows(InvalidBackupException::class.java) { BackupFormat.decode(newer) }
     }

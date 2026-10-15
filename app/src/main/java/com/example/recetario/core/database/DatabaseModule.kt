@@ -16,7 +16,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): RecetarioDatabase =
-        Room.databaseBuilder(context, RecetarioDatabase::class.java, RecetarioDatabase.NAME).build()
+        Room.databaseBuilder(context, RecetarioDatabase::class.java, RecetarioDatabase.NAME)
+            .addMigrations(MIGRATION_1_2)
+            .addCallback(CreateDefaultCookbook)
+            .build()
 
     @Provides
     fun provideRecipeDao(database: RecetarioDatabase): RecipeDao = database.recipeDao()

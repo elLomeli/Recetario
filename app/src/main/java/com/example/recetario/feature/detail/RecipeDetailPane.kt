@@ -77,8 +77,8 @@ import com.example.recetario.core.ui.RecipeImage
 import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.formatMinutes
 import com.example.recetario.core.ui.labelRes
-import com.example.recetario.feature.list.CenteredMessage
-import com.example.recetario.feature.list.FavoriteToggle
+import com.example.recetario.core.ui.CenteredMessage
+import com.example.recetario.core.ui.FavoriteToggle
 import com.example.recetario.ui.theme.HandwrittenNumberTextStyle
 import com.example.recetario.ui.theme.HandwrittenSignatureTextStyle
 import com.example.recetario.ui.theme.HandwrittenTextStyle
@@ -109,6 +109,7 @@ fun RecipeDetailPane(
     onEdit: (RecipeDetail) -> Unit,
     modifier: Modifier = Modifier,
     onImageClick: (RecipeDetail) -> Unit = {},
+    onCookbooks: (() -> Unit)? = null,
 ) {
     when (state) {
         RecipeDetailUiState.NoSelection -> CenteredMessage(modifier) {
@@ -138,6 +139,7 @@ fun RecipeDetailPane(
             onCook = onCook,
             onEdit = onEdit,
             onImageClick = onImageClick,
+            onCookbooks = onCookbooks,
             modifier = modifier,
         )
     }
@@ -156,6 +158,7 @@ private fun RecipeDetailContent(
     onCook: (RecipeDetail) -> Unit,
     onEdit: (RecipeDetail) -> Unit,
     onImageClick: (RecipeDetail) -> Unit,
+    onCookbooks: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
@@ -206,6 +209,7 @@ private fun RecipeDetailContent(
                         onEdit = { onEdit(recipe) },
                         onShare = { shareRecipe(context, resources, recipe) },
                         onDelete = { confirmingDelete = true },
+                        onCookbooks = onCookbooks,
                     )
                 }
                 if (twoColumns) {
@@ -347,7 +351,6 @@ private fun RecipePhoto(recipe: RecipeDetail, onClick: () -> Unit, modifier: Mod
         RecipeImage(
             image = recipe.image,
             category = recipe.category,
-            recipeId = recipe.id,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(PHOTO_RATIO),
@@ -356,13 +359,22 @@ private fun RecipePhoto(recipe: RecipeDetail, onClick: () -> Unit, modifier: Mod
 }
 
 @Composable
-private fun Actions(onCook: () -> Unit, onEdit: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+private fun Actions(
+    onCook: () -> Unit,
+    onEdit: () -> Unit,
+    onShare: () -> Unit,
+    onDelete: () -> Unit,
+    onCookbooks: (() -> Unit)?,
+) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
     ) {
         Button(onClick = onCook) { IconAndText(R.drawable.ic_skillet, R.string.action_cook) }
         OutlinedButton(onClick = onEdit) { IconAndText(R.drawable.ic_edit, R.string.action_edit) }
+        if (onCookbooks != null) {
+            OutlinedButton(onClick = onCookbooks) { IconAndText(R.drawable.ic_menu_book, R.string.action_cookbooks) }
+        }
         OutlinedButton(onClick = onShare) { IconAndText(R.drawable.ic_share, R.string.action_share) }
         OutlinedButton(onClick = onDelete) { IconAndText(R.drawable.ic_delete, R.string.action_delete) }
     }

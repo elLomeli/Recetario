@@ -3,12 +3,16 @@ package com.example.recetario.core.data
 import com.example.recetario.core.data.domain.InvalidRecipeException
 import com.example.recetario.core.data.domain.RecipeValidator
 import com.example.recetario.core.data.domain.SearchQuerySanitizer
+import com.example.recetario.core.data.model.Cookbook
+import com.example.recetario.core.data.model.CookbookColor
 import com.example.recetario.core.data.model.Ingredient
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeFilter
 import com.example.recetario.core.data.model.RecipeSort
 import com.example.recetario.core.data.model.RecipeSummary
 import com.example.recetario.core.data.model.StoredFile
+import com.example.recetario.core.database.CookbookEntity
+import com.example.recetario.core.database.CookbookRow
 import com.example.recetario.core.database.FileRef
 import com.example.recetario.core.database.IngredientEntity
 import com.example.recetario.core.database.RecipeDao
@@ -50,9 +54,32 @@ class RoomRecipeRepository @Inject constructor(
 
     override suspend fun allRecipes(): List<Recipe> = dao.getAllRecipes().map { it.toRecipe() }
 
-    override suspend fun replaceAll(recipes: List<Recipe>) {
+    override suspend fun replaceAll(recipes: List<Recipe>, cookbooks: List<Cookbook>) {
         val now = clock.instant()
-        dao.replaceAll(recipes.map { prepare(it.copy(createdAt = it.createdAt ?: now, updatedAt = it.updatedAt ?: now)) })
+        dao.replaceAll(
+            recipes = recipes.map { prepare(it.copy(createdAt = it.createdAt ?: now, updatedAt = it.updatedAt ?: now)) },
+            cookbooks = cookbooks.map { validated(it).toEntity() },
+        )
+    }
+
+    override fun observeCookbooks(): Flow<List<Cookbook>> =
+        dao.observeCookbooks().map { rows -> rows.map { it.toCookbook() } }.distinctUntilChanged()
+
+    override fun observeBookRecipes(cookbookId: Long?, favoritesOnly: Boolean): Flow<List<Recipe>> =
+        dao.observeBookRecipes(cookbookId, favoritesOnly).map { rows -> rows.map { it.toRecipe() } }.distinctUntilChanged()
+
+    override suspend fun allCookbooks(): List<Cookbook> = dao.getCookbooks().map { it.toCookbook() }
+
+    override suspend fun saveCookbook(cookbook: Cookbook): Long = dao.saveCookbook(validated(cookbook).toEntity())
+
+    override suspend fun deleteCookbook(id: Long) = dao.deleteCookbook(id)
+
+    override suspend fun setCookbooks(recipeId: Long, cookbookIds: Set<Long>) = dao.setCookbooks(recipeId, cookbookIds)
+
+    private fun validated(cookbook: Cookbook): Cookbook {
+        val name = cookbook.name.trim()
+        require(name.isNotEmpty() && name.length <= Cookbook.MAX_NAME_LENGTH)
+        return cookbook.copy(name = name)
     }
 
     override suspend fun save(recipe: Recipe): Long {
@@ -86,7 +113,7 @@ class RoomRecipeRepository @Inject constructor(
 
     private suspend fun write(recipe: Recipe): Long {
         val rows = prepare(recipe)
-        return dao.saveRecipe(rows.recipe, rows.ingredients, rows.steps, rows.scanPages)
+        return dao.saveRecipe(rows.recipe, rows.ingredients, rows.steps, rows.scanPages, rows.cookbookIds)
     }
 
     private fun prepare(recipe: Recipe): RecipeWrite {
@@ -101,6 +128,7 @@ class RoomRecipeRepository @Inject constructor(
             scanPages = normalized.scanPages.map {
                 ScanPageEntity(recipeId = null, jobId = null, position = 0, file = it.toFileRef())
             },
+            cookbookIds = normalized.cookbookIds,
         )
     }
 }
@@ -161,7 +189,16 @@ private fun RecipeWithDetails.toRecipe(): Recipe = Recipe(
     scanPages = scanPages.sortedBy { it.position }.map { it.file.toStoredFile() },
     createdAt = recipe.createdAt,
     updatedAt = recipe.updatedAt,
+    cookbookIds = cookbookIds.toSet(),
 )
+
+private fun Cookbook.toEntity(): CookbookEntity = CookbookEntity(id = id, name = name, color = color.key, position = position)
+
+private fun CookbookEntity.toCookbook(): Cookbook =
+    Cookbook(id = id, name = name, color = CookbookColor.fromKey(color), position = position)
+
+private fun CookbookRow.toCookbook(): Cookbook =
+    Cookbook(id = id, name = name, color = CookbookColor.fromKey(color), position = position, recipeCount = recipeCount)
 
 private fun RecipeSummaryRow.toSummary(): RecipeSummary = RecipeSummary(
     id = id,

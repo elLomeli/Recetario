@@ -17,7 +17,6 @@
     <string name="offline_body">Puedes seguir usando tus recetas. Los escaneos se leerán cuando vuelva la conexión.</string>
     <string name="empty_recipes_message">Aún no tienes recetas guardadas.</string>
     <string name="empty_recipes_action">Escanea tu primera receta</string>
-    <string name="empty_recipes_write_action">Escribe tu primera receta</string>
     <string name="minutes_short">%1$d min</string>
     <string name="hours_short">%1$d h</string>
     <string name="hours_minutes_short">%1$d h %2$d min</string>
@@ -28,19 +27,6 @@
     </plurals>
     <string name="search_placeholder">Busca por nombre o ingrediente</string>
     <string name="search_clear">Borrar búsqueda</string>
-    <string name="sort_recent">Recientes</string>
-    <string name="sort_name">Por nombre</string>
-    <string name="sort_time">Por tiempo</string>
-    <string name="sort_change">Cambiar orden</string>
-    <string name="filter_favorites">Favoritas</string>
-    <string name="filter_all">Todas</string>
-    <string name="source_manual">Capturadas</string>
-    <string name="source_digitized">Digitalizadas</string>
-    <string name="empty_favorites_message">Aún no tienes recetas favoritas. Toca el corazón de una receta para tenerla aquí.</string>
-    <string name="no_results_message">No encontramos recetas con esos filtros.</string>
-    <string name="no_results_query_message">No encontramos recetas para «%1$s».</string>
-    <string name="no_results_action">Quitar filtros</string>
-    <string name="list_error_message">No pudimos cargar tus recetas. Intenta de nuevo.</string>
     <string name="action_retry">Reintentar</string>
     <string name="favorite_label">Favorita</string>
     <string name="detail_placeholder">Elige una receta para verla aquí.</string>
@@ -265,4 +251,47 @@
     </plurals>
     <string name="backup_invalid">Ese respaldo está dañado o es de una versión más nueva de Recetario. No cambiamos nada.</string>
     <string name="backup_restore_failed">No pudimos terminar la restauración y tus recetas se quedaron como estaban. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="book_cover_label">Recetario</string>
+    <plurals name="book_recipe_count">
+        <item quantity="one">%1$d receta</item>
+        <item quantity="many">%1$d de recetas</item>
+        <item quantity="other">%1$d recetas</item>
+    </plurals>
+    <string name="book_endpaper">Recetas hechas con cariño</string>
+    <string name="book_index">Índice</string>
+    <string name="book_empty">Aún no hay recetas en este recetario. Escribe o escanea una para empezar a llenarlo.</string>
+    <string name="book_go_to_page">Ir a la página %1$d</string>
+    <string name="book_open_recipe">Abrir %1$s para prepararla</string>
+    <string name="book_continued">%1$s (continúa)</string>
+    <string name="book_favorites_title">Mis favoritas</string>
+    <string name="book_favorites_empty">Aún no tienes recetas favoritas. Toca el corazón de una receta para tenerla aquí.</string>
+    <string name="book_next_page">Página siguiente</string>
+    <string name="book_previous_page">Página anterior</string>
+    <string name="book_pages">Páginas %1$d y %2$d de %3$d</string>
+    <string name="book_page">Página %1$d de %2$d</string>
+    <string name="book_cover">Portada</string>
+    <string name="book_search">Buscar en este recetario</string>
+    <string name="book_search_no_results">No encontramos recetas para «%1$s».</string>
+    <string name="book_missing">Este recetario ya no existe.</string>
+    <string name="shelf_title">Mis recetarios</string>
+    <string name="shelf_new">Nuevo recetario</string>
+    <string name="shelf_options">Opciones de %1$s</string>
+    <string name="shelf_edit">Cambiar nombre y color</string>
+    <string name="shelf_dialog_new_title">Nuevo recetario</string>
+    <string name="shelf_dialog_edit_title">Editar recetario</string>
+    <string name="shelf_name_label">Nombre</string>
+    <string name="shelf_name_error">Escribe un nombre de hasta %1$d letras.</string>
+    <string name="shelf_color_label">Color de la portada</string>
+    <string name="shelf_delete_title">¿Eliminar «%1$s»?</string>
+    <string name="shelf_delete_body">Tus recetas no se borran. Las que solo estaban en este recetario pasarán a «%1$s».</string>
+    <string name="shelf_delete_last">Necesitas al menos un recetario, así que este no se puede eliminar.</string>
+    <string name="color_burgundy">Vino</string>
+    <string name="color_forest">Verde bosque</string>
+    <string name="color_navy">Azul marino</string>
+    <string name="color_mustard">Mostaza</string>
+    <string name="color_terracotta">Barro</string>
+    <string name="color_chocolate">Chocolate</string>
+    <string name="action_cookbooks">Recetarios</string>
+    <string name="cookbooks_dialog_title">¿En qué recetarios va?</string>
+    <string name="cookbooks_dialog_hint">Puedes elegir varios. Si no eliges ninguno, la receta queda en el primero.</string>
 </resources>

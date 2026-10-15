@@ -1,5 +1,7 @@
 package com.example.recetario.core.backup.domain
 
+import com.example.recetario.core.data.model.Cookbook
+import com.example.recetario.core.data.model.CookbookColor
 import com.example.recetario.core.data.model.Ingredient
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeCategory
@@ -19,7 +21,13 @@ data class BackupExport(
     val schemaVersion: Int,
     val createdAt: Long,
     val recipes: List<ExportedRecipe>,
+    val cookbooks: List<ExportedCookbook> = emptyList(),
 )
+
+@Serializable
+data class ExportedCookbook(val id: Long, val name: String, val color: String, val position: Int = 0)
+
+data class BackupContent(val recipes: List<Recipe>, val cookbooks: List<Cookbook> = emptyList())
 
 @Serializable
 data class ExportedRecipe(
@@ -40,6 +48,7 @@ data class ExportedRecipe(
     val scanPages: List<ExportedFile> = emptyList(),
     val createdAt: Long? = null,
     val updatedAt: Long? = null,
+    val cookbookIds: List<Long> = emptyList(),
 )
 
 @Serializable
@@ -55,7 +64,7 @@ data class ExportedFile(val name: String, val sha256: String)
 
 object BackupFormat {
 
-    const val SCHEMA_VERSION = 1
+    const val SCHEMA_VERSION = 2
     private const val PREFIX = "recetas-"
     private const val SUFFIX = ".json"
 
@@ -75,12 +84,18 @@ object BackupFormat {
         }
     }
 
-    fun encode(recipes: List<Recipe>, createdAt: Instant): String = json.encodeToString(
-        BackupExport.serializer(),
-        BackupExport(SCHEMA_VERSION, createdAt.toEpochMilli(), recipes.map { it.toExported() }),
-    )
+    fun encode(recipes: List<Recipe>, createdAt: Instant, cookbooks: List<Cookbook> = emptyList()): String =
+        json.encodeToString(
+            BackupExport.serializer(),
+            BackupExport(
+                schemaVersion = SCHEMA_VERSION,
+                createdAt = createdAt.toEpochMilli(),
+                recipes = recipes.map { it.toExported() },
+                cookbooks = cookbooks.map { ExportedCookbook(it.id, it.name, it.color.key, it.position) },
+            ),
+        )
 
-    fun decode(text: String): List<Recipe> {
+    fun decode(text: String): BackupContent {
         val export = try {
             json.decodeFromString(BackupExport.serializer(), text)
         } catch (e: SerializationException) {
@@ -89,7 +104,11 @@ object BackupFormat {
             throw InvalidBackupException(e)
         }
         if (export.schemaVersion !in 1..SCHEMA_VERSION) throw InvalidBackupException()
-        return export.recipes.map { it.toRecipe() }
+        if (export.cookbooks.map { it.id }.toSet().size != export.cookbooks.size) throw InvalidBackupException()
+        return BackupContent(
+            recipes = export.recipes.map { it.toRecipe() },
+            cookbooks = export.cookbooks.map { Cookbook(it.id, it.name, CookbookColor.fromKey(it.color), it.position) },
+        )
     }
 
     private fun Recipe.toExported() = ExportedRecipe(
@@ -110,6 +129,7 @@ object BackupFormat {
         scanPages = scanPages.map { it.toExported() },
         createdAt = createdAt?.toEpochMilli(),
         updatedAt = updatedAt?.toEpochMilli(),
+        cookbookIds = cookbookIds.sorted(),
     )
 
     private fun ExportedRecipe.toRecipe() = Recipe(
@@ -130,6 +150,7 @@ object BackupFormat {
         scanPages = scanPages.map { it.toStored() },
         createdAt = createdAt?.let(Instant::ofEpochMilli),
         updatedAt = updatedAt?.let(Instant::ofEpochMilli),
+        cookbookIds = cookbookIds.toSet(),
     )
 
     private fun StoredFile.toExported() = ExportedFile(name, sha256)

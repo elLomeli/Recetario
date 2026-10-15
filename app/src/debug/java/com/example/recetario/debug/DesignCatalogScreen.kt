@@ -83,9 +83,6 @@ import com.example.recetario.core.ui.RuledLine
 import com.example.recetario.core.ui.EmptyState
 import com.example.recetario.core.ui.InfoBanner
 import com.example.recetario.core.ui.RecetarioPreviews
-import com.example.recetario.feature.list.CategoryTabs
-import com.example.recetario.feature.list.RecipeCard
-import com.example.recetario.feature.list.RecipeCardItem
 import com.example.recetario.core.ui.labelRes
 import com.example.recetario.ui.theme.HandwrittenNumberTextStyle
 import com.example.recetario.ui.theme.HandwrittenSignatureTextStyle
@@ -160,7 +157,6 @@ private fun DesignCatalog(
             }
             item { CatalogSection(R.string.catalog_section_colors) { ColorsSample() } }
             item { CatalogSection(R.string.catalog_section_typography) { TypographySample() } }
-            item { CatalogSection(R.string.catalog_section_card) { RecipeCardSample() } }
             item { CatalogSection(R.string.catalog_section_recipe_book) { RecipeBookSample() } }
             item { CatalogSection(R.string.catalog_section_buttons) { ButtonsSample() } }
             item { CatalogSection(R.string.catalog_section_chips) { ChipsSample() } }
@@ -292,24 +288,6 @@ private fun TypographySample() {
 }
 
 @Composable
-private fun RecipeCardSample() {
-    RecipeCardItem(
-        card = RecipeCard(
-            id = 0,
-            name = stringResource(R.string.catalog_sample_recipe),
-            category = RecipeCategory.Dessert,
-            totalMinutes = SAMPLE_MINUTES,
-            servings = SAMPLE_SERVINGS,
-            image = null,
-            favorite = true,
-        ),
-        selected = false,
-        onClick = {},
-        onFavoriteToggled = {},
-    )
-}
-
-@Composable
 private fun RecipeBookSample() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -390,7 +368,6 @@ private fun IconAndText(@DrawableRes icon: Int, @StringRes text: Int) {
 
 @Composable
 private fun ChipsSample() {
-    var selected by rememberSaveable { mutableStateOf<RecipeCategory?>(RecipeCategory.Dessert) }
     var favorites by rememberSaveable { mutableStateOf(true) }
     FilterChip(
         selected = favorites,
@@ -398,7 +375,6 @@ private fun ChipsSample() {
         label = { Text(stringResource(R.string.catalog_favorites)) },
         leadingIcon = { Icon(painterResource(R.drawable.ic_favorite), contentDescription = null) },
     )
-    CategoryTabs(selected = selected, onSelect = { selected = it })
     FlowRow(horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)) {
         AssistChip(
             onClick = {},

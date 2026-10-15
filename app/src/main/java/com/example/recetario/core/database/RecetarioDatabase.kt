@@ -12,8 +12,10 @@ import androidx.room.TypeConverters
         ScanJobEntity::class,
         ScanPageEntity::class,
         RecipeFtsEntity::class,
+        CookbookEntity::class,
+        CookbookRecipeEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

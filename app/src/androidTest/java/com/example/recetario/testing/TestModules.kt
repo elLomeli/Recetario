@@ -30,6 +30,7 @@ import com.example.recetario.core.data.RoomRecipeRepository
 import com.example.recetario.core.data.RoomScanRepository
 import com.example.recetario.core.data.ScanRepository
 import com.example.recetario.core.database.DatabaseModule
+import com.example.recetario.core.database.CreateDefaultCookbook
 import com.example.recetario.core.database.RecetarioDatabase
 import com.example.recetario.core.database.RecipeDao
 import com.example.recetario.core.database.ScanDao
@@ -135,7 +136,7 @@ object TestDatabaseModule {
     @Provides
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): RecetarioDatabase =
-        Room.inMemoryDatabaseBuilder(context, RecetarioDatabase::class.java).build()
+        Room.inMemoryDatabaseBuilder(context, RecetarioDatabase::class.java).addCallback(CreateDefaultCookbook).build()
 
     @Provides
     fun provideRecipeDao(database: RecetarioDatabase): RecipeDao = database.recipeDao()

@@ -1,5 +1,6 @@
 package com.example.recetario.core.data
 
+import com.example.recetario.core.data.model.Cookbook
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeFilter
 import com.example.recetario.core.data.model.RecipeSort
@@ -16,7 +17,19 @@ interface RecipeRepository {
 
     suspend fun allRecipes(): List<Recipe>
 
-    suspend fun replaceAll(recipes: List<Recipe>)
+    suspend fun replaceAll(recipes: List<Recipe>, cookbooks: List<Cookbook> = emptyList())
+
+    fun observeCookbooks(): Flow<List<Cookbook>>
+
+    fun observeBookRecipes(cookbookId: Long?, favoritesOnly: Boolean = false): Flow<List<Recipe>>
+
+    suspend fun allCookbooks(): List<Cookbook>
+
+    suspend fun saveCookbook(cookbook: Cookbook): Long
+
+    suspend fun deleteCookbook(id: Long)
+
+    suspend fun setCookbooks(recipeId: Long, cookbookIds: Set<Long>)
 
     suspend fun save(recipe: Recipe): Long
 

@@ -6,6 +6,8 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.example.recetario.core.data.model.Cookbook
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +29,7 @@ class MigrationTest {
     }
 
     @Test
-    fun versionOneSchemaOpensWithTheCurrentDatabase() = runTest {
+    fun versionOneRecipesEndUpInTheFirstCookbook() = runTest {
         helper.createDatabase(TEST_DATABASE, 1).use { db ->
             db.execSQL(
                 """
@@ -37,9 +39,16 @@ class MigrationTest {
             )
         }
 
-        val database = Room.databaseBuilder(context, RecetarioDatabase::class.java, TEST_DATABASE).build()
+        helper.runMigrationsAndValidate(TEST_DATABASE, 2, true, MIGRATION_1_2).close()
+
+        val database = Room.databaseBuilder(context, RecetarioDatabase::class.java, TEST_DATABASE)
+            .addMigrations(MIGRATION_1_2)
+            .build()
         try {
-            assertEquals("Flan", database.recipeDao().getRecipe(1)?.recipe?.name)
+            val flan = database.recipeDao().getRecipe(1)
+            assertEquals("Flan", flan?.recipe?.name)
+            assertEquals(listOf(1L), flan?.cookbookIds)
+            assertEquals(listOf(Cookbook.DEFAULT_NAME), database.recipeDao().observeCookbooks().first().map { it.name })
         } finally {
             database.close()
         }

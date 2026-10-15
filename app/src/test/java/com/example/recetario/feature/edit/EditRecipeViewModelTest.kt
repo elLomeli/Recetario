@@ -46,6 +46,7 @@ class EditRecipeViewModelTest {
     ) = EditRecipeViewModel(
         recipeId = recipeId,
         scanJobId = scanJobId,
+        cookbookId = null,
         savedStateHandle = handle,
         repository = repository,
         scans = scans,
