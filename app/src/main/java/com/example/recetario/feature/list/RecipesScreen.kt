@@ -78,6 +78,7 @@ fun RecipesScreen(
         ?.takeIf { it.pane == ListDetailPaneScaffoldRole.Detail }
         ?.contentKey
     val listHidden = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
+    val singlePane = listHidden || navigator.scaffoldValue[ListDetailPaneScaffoldRole.Detail] == PaneAdaptedValue.Hidden
     val deletedMessage = stringResource(R.string.deleted_message)
     val undoLabel = stringResource(R.string.action_undo)
     val savedMessage = stringResource(R.string.recipe_saved)
@@ -138,7 +139,7 @@ fun RecipesScreen(
                         .padding(padding)
                         .consumeWindowInsets(padding),
                 ) {
-                    CompositionLocalProvider(LocalSharedTransitionScope provides this) {
+                    CompositionLocalProvider(LocalSharedTransitionScope provides takeIf { singlePane }) {
                         NavigableListDetailPaneScaffold(
                             navigator = navigator,
                             listPane = {

@@ -1,12 +1,13 @@
 package com.example.recetario.core.backup
 
+import com.example.recetario.core.backup.domain.DriveErrorClassifier
+import com.example.recetario.core.backup.domain.DriveFailure
 import com.example.recetario.core.backup.domain.RemoteFile
 import com.example.recetario.core.data.IoDispatcher
 import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -48,15 +49,6 @@ private data class DriveUser(val emailAddress: String? = null)
 
 @Serializable
 private data class DriveQuota(val limit: Long? = null, val usage: Long? = null)
-
-@Serializable
-private data class DriveErrorBody(val error: DriveError? = null)
-
-@Serializable
-private data class DriveError(val errors: List<DriveErrorReason> = emptyList())
-
-@Serializable
-private data class DriveErrorReason(val reason: String? = null)
 
 @Serializable
 private data class FileMetadata(
@@ -216,7 +208,7 @@ class DriveBackupClient @Inject constructor(
                 }) { true }
             } catch (e: IOException) {
                 if (e is BackupException.StorageFull || e is BackupException.NeedsConsent) throw e
-                delay(backoff(attempt))
+                delay(DriveErrorClassifier.backoff(attempt))
                 offset = uploadedBytes(session, total) ?: return
                 false
             }
@@ -256,39 +248,27 @@ class DriveBackupClient @Inject constructor(
             outcome.onSuccess { return it }
             when (val failure = outcome.exceptionOrNull()) {
                 is ExpiredToken -> authorizer.invalidate(token)
-                is Retryable -> delay(backoff(attempt))
+                is Retryable -> delay(DriveErrorClassifier.backoff(attempt))
                 else -> throw requireNotNull(failure)
             }
         }
         throw BackupException.Unavailable()
     }
 
-    private fun failureFor(response: Response): Exception {
-        val reasons = try {
-            json.decodeFromString(DriveErrorBody.serializer(), response.body.string()).error?.errors.orEmpty()
-                .mapNotNull { it.reason }
-        } catch (e: SerializationException) {
-            emptyList()
-        } catch (e: IllegalArgumentException) {
-            emptyList()
+    private fun failureFor(response: Response): Exception =
+        when (DriveErrorClassifier.classify(response.code, response.body.string())) {
+            DriveFailure.ExpiredToken -> ExpiredToken()
+            DriveFailure.StorageFull -> BackupException.StorageFull(null)
+            DriveFailure.Retryable -> Retryable()
+            DriveFailure.NeedsConsent -> BackupException.NeedsConsent()
+            DriveFailure.Other -> BackupException.Unavailable()
         }
-        return when {
-            response.code == UNAUTHORIZED -> ExpiredToken()
-            "storageQuotaExceeded" in reasons -> BackupException.StorageFull(null)
-            response.code == TOO_MANY_REQUESTS || response.code >= SERVER_ERROR -> Retryable()
-            reasons.any { it in rateLimitReasons } -> Retryable()
-            response.code == FORBIDDEN -> BackupException.NeedsConsent()
-            else -> BackupException.Unavailable()
-        }
-    }
 
     private fun <T> decode(serializer: KSerializer<T>, response: Response): T = try {
         json.decodeFromString(serializer, response.body.string())
     } catch (e: SerializationException) {
         throw BackupException.Unavailable(e)
     }
-
-    private fun backoff(attempt: Int) = BASE_BACKOFF * (1 shl attempt)
 
     private class ExpiredToken : Exception()
 
@@ -313,8 +293,6 @@ class DriveBackupClient @Inject constructor(
         val UPLOAD_URL = "https://www.googleapis.com/upload/drive/v3/files".toHttpUrl()
         val JSON_TYPE = "application/json; charset=UTF-8".toMediaType()
         val BINARY_TYPE = "application/octet-stream".toMediaType()
-        val BASE_BACKOFF = 2.seconds
-        val rateLimitReasons = setOf("rateLimitExceeded", "userRateLimitExceeded")
         const val ROOT_FOLDER = "Recetario"
         const val IMAGES_FOLDER = "imagenes"
         const val SCANS_FOLDER = "escaneos"
@@ -325,10 +303,6 @@ class DriveBackupClient @Inject constructor(
         const val BEARER = "Bearer "
         const val PAGE_SIZE = 1000
         const val MAX_ATTEMPTS = 5
-        const val UNAUTHORIZED = 401
-        const val FORBIDDEN = 403
-        const val TOO_MANY_REQUESTS = 429
-        const val SERVER_ERROR = 500
         const val RESUME_INCOMPLETE = 308
     }
 }

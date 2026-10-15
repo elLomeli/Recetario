@@ -37,6 +37,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -97,10 +98,11 @@ fun ReviewInboxScreen(
     val savedMessage = stringResource(R.string.recipe_saved)
     val addPhotoLabel = stringResource(R.string.photo_add)
     val currentOnAddPhoto by rememberUpdatedState(onAddPhoto)
+    val scope = rememberCoroutineScope()
     LaunchedEffect(savedRecipeId) {
         val recipeId = savedRecipeId ?: return@LaunchedEffect
         onSavedRecipeShown()
-        launch {
+        scope.launch {
             val result = snackbarHostState.showSnackbar(savedMessage, addPhotoLabel, duration = SnackbarDuration.Long)
             if (result == SnackbarResult.ActionPerformed) currentOnAddPhoto(recipeId)
         }
