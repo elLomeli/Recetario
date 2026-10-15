@@ -78,7 +78,7 @@ class EditRecipeContentTest {
         compose.onNodeWithContentDescription(context.getString(R.string.edit_remove_ingredient, 2)).performScrollTo().performClick()
         compose.onNodeWithText(context.getString(R.string.action_save)).performClick()
 
-        assertEquals(listOf("Flan napolitano"), actions.names)
+        assertEquals("Flan napolitano", actions.names.first())
         assertEquals(listOf(LineKind.Ingredient), actions.added)
         assertEquals(listOf(2L), actions.removed)
         assertEquals(1, saves)

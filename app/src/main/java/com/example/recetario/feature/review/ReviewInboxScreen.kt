@@ -87,7 +87,7 @@ private const val READ_STAGE = 1
 @Composable
 fun ReviewInboxScreen(
     onReview: (Long) -> Unit,
-    onViewRecipe: (Long) -> Unit,
+    onAddPhoto: (Long) -> Unit,
     savedRecipeId: Long?,
     onSavedRecipeShown: () -> Unit,
 ) {
@@ -95,14 +95,14 @@ fun ReviewInboxScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val savedMessage = stringResource(R.string.recipe_saved)
-    val viewLabel = stringResource(R.string.action_view_recipe)
-    val currentOnViewRecipe by rememberUpdatedState(onViewRecipe)
+    val addPhotoLabel = stringResource(R.string.photo_add)
+    val currentOnAddPhoto by rememberUpdatedState(onAddPhoto)
     LaunchedEffect(savedRecipeId) {
         val recipeId = savedRecipeId ?: return@LaunchedEffect
         onSavedRecipeShown()
         launch {
-            val result = snackbarHostState.showSnackbar(savedMessage, viewLabel, duration = SnackbarDuration.Short)
-            if (result == SnackbarResult.ActionPerformed) currentOnViewRecipe(recipeId)
+            val result = snackbarHostState.showSnackbar(savedMessage, addPhotoLabel, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) currentOnAddPhoto(recipeId)
         }
     }
     ScanHost(snackbarHostState) { startScan ->

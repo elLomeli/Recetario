@@ -2,7 +2,6 @@ package com.example.recetario.core.data
 
 import android.content.Context
 import android.net.Uri
-import android.os.storage.StorageManager
 import androidx.room.withTransaction
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
@@ -51,6 +50,7 @@ class RoomScanRepository @Inject constructor(
     private val pageCompressor: PageCompressor,
     private val quotaMonitor: QuotaMonitor,
     private val workManager: WorkManager,
+    private val storage: StorageChecker,
     private val clock: Clock,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ScanRepository {
@@ -60,15 +60,7 @@ class RoomScanRepository @Inject constructor(
 
     override suspend fun getJob(id: Long): ScanJob? = dao.getJob(id)?.toScanJob()
 
-    override suspend fun hasRoomForScan(): Boolean = withContext(ioDispatcher) {
-        val storage = context.getSystemService(StorageManager::class.java)
-        val freeBytes = try {
-            storage.getAllocatableBytes(storage.getUuidForPath(context.filesDir))
-        } catch (e: IOException) {
-            context.filesDir.usableSpace
-        }
-        freeBytes >= MIN_FREE_BYTES
-    }
+    override suspend fun hasRoomForScan(): Boolean = storage.hasRoomFor(StorageChecker.SCAN_BYTES)
 
     override suspend fun enqueue(pages: List<Uri>): Long {
         require(pages.isNotEmpty())
@@ -211,6 +203,5 @@ class RoomScanRepository @Inject constructor(
     companion object {
         const val QUEUE_NAME = "scan_queue"
         private const val BACKOFF_SECONDS = 30L
-        private const val MIN_FREE_BYTES = 100L * 1024 * 1024
     }
 }

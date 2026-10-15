@@ -108,6 +108,7 @@ fun RecipeDetailPane(
     onCook: (RecipeDetail) -> Unit,
     onEdit: (RecipeDetail) -> Unit,
     modifier: Modifier = Modifier,
+    onImageClick: (RecipeDetail) -> Unit = {},
 ) {
     when (state) {
         RecipeDetailUiState.NoSelection -> CenteredMessage(modifier) {
@@ -136,6 +137,7 @@ fun RecipeDetailPane(
             onDeleteConfirmed = onDeleteConfirmed,
             onCook = onCook,
             onEdit = onEdit,
+            onImageClick = onImageClick,
             modifier = modifier,
         )
     }
@@ -153,6 +155,7 @@ private fun RecipeDetailContent(
     onDeleteConfirmed: () -> Unit,
     onCook: (RecipeDetail) -> Unit,
     onEdit: (RecipeDetail) -> Unit,
+    onImageClick: (RecipeDetail) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
@@ -188,7 +191,7 @@ private fun RecipeDetailContent(
                 verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.lg),
             ) {
                 PageHeader(recipe = recipe)
-                val photo = @Composable { photoModifier: Modifier -> RecipePhoto(recipe, photoModifier) }
+                val photo = @Composable { photoModifier: Modifier -> RecipePhoto(recipe, { onImageClick(recipe) }, photoModifier) }
                 val controls = @Composable {
                     if (recipe.servings != null) {
                         ServingsSelector(
@@ -334,8 +337,13 @@ private fun InfoLabel(@DrawableRes icon: Int, text: String) {
 }
 
 @Composable
-private fun RecipePhoto(recipe: RecipeDetail, modifier: Modifier = Modifier) {
-    PhotoPrint(modifier = modifier) {
+private fun RecipePhoto(recipe: RecipeDetail, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    PhotoPrint(
+        modifier = modifier.clickable(
+            onClickLabel = stringResource(if (recipe.image == null) R.string.photo_add else R.string.photo_change),
+            onClick = onClick,
+        ),
+    ) {
         RecipeImage(
             image = recipe.image,
             category = recipe.category,

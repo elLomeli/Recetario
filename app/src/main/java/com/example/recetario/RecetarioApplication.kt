@@ -8,6 +8,7 @@ import com.example.recetario.core.ai.appCheckProviderFactory
 import com.example.recetario.core.data.ApplicationScope
 import com.example.recetario.core.data.RecipeRepository
 import com.example.recetario.core.data.ScanRepository
+import com.example.recetario.core.image.RecipePhotoStore
 import com.google.firebase.Firebase
 import com.google.firebase.appcheck.appCheck
 import dagger.hilt.android.HiltAndroidApp
@@ -25,6 +26,9 @@ class RecetarioApplication : Application(), Configuration.Provider {
     lateinit var scanRepository: ScanRepository
 
     @Inject
+    lateinit var photoStore: RecipePhotoStore
+
+    @Inject
     lateinit var transcriptionModelConfig: TranscriptionModelConfig
 
     @Inject
@@ -40,6 +44,7 @@ class RecetarioApplication : Application(), Configuration.Provider {
         transcriptionModelConfig.refresh()
         applicationScope.launch { recipeRepository.deleteOrphanFiles() }
         applicationScope.launch { scanRepository.resume() }
+        applicationScope.launch { photoStore.deleteTemporaryFiles() }
     }
 
     override val workManagerConfiguration: Configuration
