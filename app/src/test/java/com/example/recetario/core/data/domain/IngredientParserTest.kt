@@ -56,6 +56,14 @@ class IngredientParserTest {
     }
 
     @Test
+    fun readsQuantitiesWrittenAtTheEnd() {
+        assertParsed("Espinazo con lomo 1/4", 0.25, null, "espinazo con lomo")
+        assertParsed("elote tierno 3", 3.0, null, "elote tierno")
+        assertParsed("chiles de rellenar 2", 2.0, null, "chiles de rellenar")
+        assertParsed("Harina 2 tazas", 2.0, "taza", "harina")
+    }
+
+    @Test
     fun leavesTextWithoutQuantitiesAsAName() {
         assertParsed("Aceite para freír", null, null, "aceite para freír")
         assertParsed("Un poco de sal", null, null, "un poco de sal")

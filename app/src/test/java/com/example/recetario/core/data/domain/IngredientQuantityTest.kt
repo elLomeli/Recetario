@@ -48,6 +48,8 @@ class IngredientQuantityTest {
         assertScaled("1 1/2 huevos", "3 huevos", 0.5)
         assertScaled("1 huevo", "3 huevos", 1.0 / 3)
         assertScaled("1/3 taza de arroz", "1 taza de arroz", 1.0 / 3)
+        assertScaled("Espinazo con lomo 1/2", "Espinazo con lomo 1/4", 2.0)
+        assertScaled("elote tierno 6", "elote tierno 3", 2.0)
         assertScaled("1/8 taza de arroz", "1 taza de arroz", 0.05)
         assertScaled("10 tazas de caldo", "4 tazas de caldo", 2.6)
         assertScaled("15 tortillas", "12 tortillas", 1.25)
