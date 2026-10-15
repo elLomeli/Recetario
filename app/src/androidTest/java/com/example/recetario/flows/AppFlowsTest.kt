@@ -127,7 +127,7 @@ class AppFlowsTest {
         runBlocking { repository.save(Recipe(name = "Agua de jamaica")) }
         compose.waitForText("Agua de jamaica")
 
-        compose.onNodeWithText(text(R.string.action_new_recipe), useUnmergedTree = true).performClick()
+        compose.onNodeWithText(text(R.string.action_new_recipe)).performClick()
         compose.onNodeWithText(text(R.string.action_write)).performClick()
         compose.onAllNodes(hasSetTextAction()).onFirst().performTextInput("Flan napolitano")
         compose.onNode(hasText(text(R.string.action_save)) and hasClickAction()).performClick()

@@ -16,11 +16,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -62,6 +60,7 @@ import com.example.recetario.core.quota.LimitState
 import com.example.recetario.core.ui.EmptyState
 import com.example.recetario.core.ui.GeminiLimitBanner
 import com.example.recetario.core.ui.IndexCard
+import com.example.recetario.core.ui.LabeledFab
 import com.example.recetario.core.ui.OfflineBanner
 import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.PhotoPrint
@@ -136,11 +135,10 @@ fun ReviewInboxContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         floatingActionButton = {
             if (state.items.isNotEmpty()) {
-                ExtendedFloatingActionButton(
+                LabeledFab(
+                    icon = R.drawable.ic_document_scanner,
+                    label = stringResource(R.string.action_scan_recipe),
                     onClick = onScan,
-                    icon = { Icon(painterResource(R.drawable.ic_document_scanner), contentDescription = null) },
-                    text = { Text(stringResource(R.string.action_scan_recipe)) },
-                    shape = CircleShape,
                 )
             }
         },

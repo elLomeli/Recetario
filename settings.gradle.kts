@@ -28,3 +28,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Recetario"
 include(":app")
+include(":baselineprofile")

@@ -34,7 +34,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -80,6 +79,7 @@ import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.data.model.RecipeSort
 import com.example.recetario.core.data.model.SourceType
 import com.example.recetario.core.ui.EmptyState
+import com.example.recetario.core.ui.LabeledFab
 import com.example.recetario.core.ui.PaperSurface
 import com.example.recetario.core.ui.RecetarioPreviews
 import com.example.recetario.core.ui.RecipeImage
@@ -243,11 +243,10 @@ fun RecipeListPane(
 private fun NewRecipeButton(onWrite: () -> Unit, onScan: (() -> Unit)?, modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier = modifier) {
-        ExtendedFloatingActionButton(
+        LabeledFab(
+            icon = R.drawable.ic_add,
+            label = stringResource(R.string.action_new_recipe),
             onClick = { if (onScan == null) onWrite() else expanded = true },
-            icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
-            text = { Text(stringResource(R.string.action_new_recipe)) },
-            shape = CircleShape,
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             DropdownMenuItem(
