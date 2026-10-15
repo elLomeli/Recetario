@@ -66,6 +66,7 @@ class BackupManager @Inject constructor(
 
     suspend fun backUp() = mutex.withLock {
         val recipes = repository.allRecipes()
+        if (recipes.isEmpty()) return@withLock
         val snapshot = client.snapshot()
         val exportName = BackupFormat.exportName(LocalDate.now(clock))
         val export = temporaryFile(exportName)

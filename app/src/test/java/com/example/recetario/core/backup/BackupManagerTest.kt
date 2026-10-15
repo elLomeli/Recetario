@@ -83,6 +83,21 @@ class BackupManagerTest {
     }
 
     @Test
+    fun anEmptyTabletNeverOverwritesTheBackupInDrive() = runTest {
+        val manager = manager()
+        recipeWithFiles()
+        manager.backUp()
+        val before = client.names(RemoteFolder.Root) + client.names(RemoteFolder.Images) + client.names(RemoteFolder.Scans)
+        repository.replaceAll(emptyList())
+        client.uploads.clear()
+
+        manager.backUp()
+
+        assertTrue(client.uploads.isEmpty())
+        assertEquals(before, client.names(RemoteFolder.Root) + client.names(RemoteFolder.Images) + client.names(RemoteFolder.Scans))
+    }
+
+    @Test
     fun aFullDrivePausesTheBackupAndSaysHowMuchSpaceIsNeeded() = runTest {
         val manager = manager()
         recipeWithFiles()
@@ -100,6 +115,7 @@ class BackupManagerTest {
     @Test
     fun aMissingPermissionIsReportedWithoutRetrying() = runTest {
         val manager = manager()
+        recipeWithFiles()
         client.failure = BackupException.NeedsConsent()
 
         assertEquals(BackupRunResult.Stopped, manager.runBackup(canRetry = true))
@@ -110,6 +126,7 @@ class BackupManagerTest {
     @Test
     fun connectionProblemsAreRetriedBeforeGivingUp() = runTest {
         val manager = manager()
+        recipeWithFiles()
         client.failure = BackupException.Unavailable()
 
         assertEquals(BackupRunResult.RetryLater, manager.runBackup(canRetry = true))
