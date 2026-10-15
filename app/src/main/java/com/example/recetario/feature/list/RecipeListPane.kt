@@ -34,6 +34,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -105,6 +106,7 @@ private val TabShape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp)
 private val TabRise = 6.dp
 private val TabElevation = 3.dp
 private val BoxEdgeThickness = 1.dp
+private val FabClearance = 72.dp
 private val RecipeGridCells: GridCells = ClampedGridCells(MinCardWidth, 2..4)
 
 private class ClampedGridCells(private val minCellWidth: Dp, private val columns: IntRange) : GridCells {
@@ -145,76 +147,94 @@ fun RecipeListPane(
     onFavoriteToggled: (RecipeCard) -> Unit,
     modifier: Modifier = Modifier,
     searchFocusRequester: FocusRequester = remember { FocusRequester() },
+    onNewRecipe: (() -> Unit)? = null,
     headerAction: @Composable () -> Unit = {},
 ) {
-    Column(modifier = modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.padding(
-                start = MaterialTheme.spacing.md,
-                end = MaterialTheme.spacing.xs,
-                top = MaterialTheme.spacing.sm,
-                bottom = MaterialTheme.spacing.xs,
-            ),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            SearchField(
-                query = state.query,
-                onQueryChange = onQueryChange,
-                focusRequester = searchFocusRequester,
-                modifier = Modifier.weight(1f),
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Row(
+                modifier = Modifier.padding(
+                    start = MaterialTheme.spacing.md,
+                    end = MaterialTheme.spacing.xs,
+                    top = MaterialTheme.spacing.sm,
+                    bottom = MaterialTheme.spacing.xs,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                SearchField(
+                    query = state.query,
+                    onQueryChange = onQueryChange,
+                    focusRequester = searchFocusRequester,
+                    modifier = Modifier.weight(1f),
+                )
+                headerAction()
+            }
+            FilterChips(
+                state = state,
+                onSourceTypeSelected = onSourceTypeSelected,
+                onFavoritesOnlyToggled = onFavoritesOnlyToggled,
+                onSortSelected = onSortSelected,
             )
-            headerAction()
+            CategoryTabs(
+                selected = state.filter.category,
+                onSelect = onCategorySelected,
+                modifier = Modifier.padding(top = MaterialTheme.spacing.sm),
+            )
+            when (val content = state.content) {
+                RecipeListContent.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+                RecipeListContent.Empty -> CenteredMessage {
+                    EmptyState(
+                        illustration = if (state.favoritesTab) R.drawable.illustration_dessert else R.drawable.illustration_lunch,
+                        message = stringResource(
+                            if (state.favoritesTab) R.string.empty_favorites_message else R.string.empty_recipes_message,
+                        ),
+                        actionLabel = if (onNewRecipe == null) null else stringResource(R.string.empty_recipes_write_action),
+                        actionIcon = R.drawable.ic_edit_note,
+                        onAction = { onNewRecipe?.invoke() },
+                    )
+                }
+                RecipeListContent.NoResults -> CenteredMessage {
+                    EmptyState(
+                        illustration = R.drawable.illustration_other,
+                        message = if (state.query.isBlank()) {
+                            stringResource(R.string.no_results_message)
+                        } else {
+                            stringResource(R.string.no_results_query_message, state.query.trim())
+                        },
+                        actionLabel = stringResource(R.string.no_results_action),
+                        actionIcon = R.drawable.ic_filter_list,
+                        onAction = onClearFilters,
+                    )
+                }
+                RecipeListContent.Error -> CenteredMessage {
+                    EmptyState(
+                        illustration = R.drawable.illustration_other,
+                        message = stringResource(R.string.list_error_message),
+                        actionLabel = stringResource(R.string.action_retry),
+                        actionIcon = R.drawable.ic_sync,
+                        onAction = onRetry,
+                    )
+                }
+                is RecipeListContent.Recipes -> RecipeGrid(
+                    recipes = content,
+                    selectedRecipeId = selectedRecipeId,
+                    onRecipeClick = onRecipeClick,
+                    onFavoriteToggled = onFavoriteToggled,
+                    bottomPadding = if (onNewRecipe == null) 0.dp else FabClearance,
+                )
+            }
         }
-        FilterChips(
-            state = state,
-            onSourceTypeSelected = onSourceTypeSelected,
-            onFavoritesOnlyToggled = onFavoritesOnlyToggled,
-            onSortSelected = onSortSelected,
-        )
-        CategoryTabs(
-            selected = state.filter.category,
-            onSelect = onCategorySelected,
-            modifier = Modifier.padding(top = MaterialTheme.spacing.sm),
-        )
-        when (val content = state.content) {
-            RecipeListContent.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
-            }
-            RecipeListContent.Empty -> CenteredMessage {
-                EmptyState(
-                    illustration = if (state.favoritesTab) R.drawable.illustration_dessert else R.drawable.illustration_lunch,
-                    message = stringResource(
-                        if (state.favoritesTab) R.string.empty_favorites_message else R.string.empty_recipes_message,
-                    ),
-                )
-            }
-            RecipeListContent.NoResults -> CenteredMessage {
-                EmptyState(
-                    illustration = R.drawable.illustration_other,
-                    message = if (state.query.isBlank()) {
-                        stringResource(R.string.no_results_message)
-                    } else {
-                        stringResource(R.string.no_results_query_message, state.query.trim())
-                    },
-                    actionLabel = stringResource(R.string.no_results_action),
-                    actionIcon = R.drawable.ic_filter_list,
-                    onAction = onClearFilters,
-                )
-            }
-            RecipeListContent.Error -> CenteredMessage {
-                EmptyState(
-                    illustration = R.drawable.illustration_other,
-                    message = stringResource(R.string.list_error_message),
-                    actionLabel = stringResource(R.string.action_retry),
-                    actionIcon = R.drawable.ic_sync,
-                    onAction = onRetry,
-                )
-            }
-            is RecipeListContent.Recipes -> RecipeGrid(
-                recipes = content,
-                selectedRecipeId = selectedRecipeId,
-                onRecipeClick = onRecipeClick,
-                onFavoriteToggled = onFavoriteToggled,
+        if (onNewRecipe != null) {
+            ExtendedFloatingActionButton(
+                onClick = onNewRecipe,
+                icon = { Icon(painterResource(R.drawable.ic_add), contentDescription = null) },
+                text = { Text(stringResource(R.string.action_new_recipe)) },
+                shape = CircleShape,
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(MaterialTheme.spacing.md),
             )
         }
     }
@@ -328,6 +348,7 @@ private fun RecipeGrid(
     selectedRecipeId: Long?,
     onRecipeClick: (Long) -> Unit,
     onFavoriteToggled: (RecipeCard) -> Unit,
+    bottomPadding: Dp,
 ) {
     val gridState = rememberLazyGridState()
     val firstRecipeId = recipes.cards.first().id
@@ -341,7 +362,12 @@ private fun RecipeGrid(
     LazyVerticalGrid(
         columns = RecipeGridCells,
         state = gridState,
-        contentPadding = PaddingValues(MaterialTheme.spacing.md),
+        contentPadding = PaddingValues(
+            start = MaterialTheme.spacing.md,
+            end = MaterialTheme.spacing.md,
+            top = MaterialTheme.spacing.md,
+            bottom = MaterialTheme.spacing.md + bottomPadding,
+        ),
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.md),
         modifier = Modifier.fillMaxSize(),

@@ -31,6 +31,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onKeyShortcut(keyCode: Int, event: KeyEvent): Boolean = when (keyCode) {
         KeyEvent.KEYCODE_F -> shortcuts.tryEmit(AppShortcut.Search)
+        KeyEvent.KEYCODE_N -> shortcuts.tryEmit(AppShortcut.NewRecipe)
         else -> super.onKeyShortcut(keyCode, event)
     }
 }

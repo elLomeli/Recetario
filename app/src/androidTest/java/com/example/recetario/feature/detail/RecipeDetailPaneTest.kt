@@ -32,6 +32,7 @@ class RecipeDetailPaneTest {
     private var increased = 0
     private var decreased = 0
     private var deleted = 0
+    private var edited = 0
 
     private val recipe = RecipeDetail(
         id = 1,
@@ -65,6 +66,7 @@ class RecipeDetailPaneTest {
                     onFavoriteToggled = {},
                     onDeleteConfirmed = { deleted++ },
                     onCook = {},
+                    onEdit = { edited++ },
                 )
             }
         }
@@ -84,6 +86,13 @@ class RecipeDetailPaneTest {
 
         assertEquals(1, increased)
         assertEquals(1, decreased)
+    }
+
+    @Test
+    fun theEditButtonOpensTheForm() {
+        compose.onNodeWithText(context.getString(R.string.action_edit)).performScrollTo().performClick()
+
+        assertEquals(1, edited)
     }
 
     @Test

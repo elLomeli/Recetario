@@ -44,6 +44,17 @@ class RecipeValidatorTest {
     }
 
     @Test
+    fun normalizeCanKeepEmptyLinesSoPositionsMatchTheForm() {
+        val result = RecipeValidator.normalize(
+            valid.copy(ingredients = listOf(Ingredient(" "), Ingredient(" sal ")), steps = listOf("", " Hornear ")),
+            keepEmptyLines = true,
+        )
+
+        assertEquals(listOf(Ingredient(""), Ingredient("sal")), result.ingredients)
+        assertEquals(listOf("", "Hornear"), result.steps)
+    }
+
+    @Test
     fun normalizeTruncatesParsedIngredientFields() {
         val long = "a".repeat(RecipeValidator.MAX_INGREDIENT_LENGTH + 50)
 

@@ -51,7 +51,11 @@ private const val LIST_PANE_WIDTH_FRACTION = 0.4f
 fun RecipesScreen(
     favoritesTab: Boolean,
     onCook: (recipeId: Long, servings: Int?) -> Unit,
+    onEdit: (recipeId: Long) -> Unit,
     modifier: Modifier = Modifier,
+    onNewRecipe: (() -> Unit)? = null,
+    savedRecipeId: Long? = null,
+    onSavedRecipeShown: () -> Unit = {},
     headerAction: @Composable () -> Unit = {},
 ) {
     val listViewModel = hiltViewModel<RecipeListViewModel, RecipeListViewModel.Factory>(
@@ -71,8 +75,15 @@ fun RecipesScreen(
     val listHidden = navigator.scaffoldValue[ListDetailPaneScaffoldRole.List] == PaneAdaptedValue.Hidden
     val deletedMessage = stringResource(R.string.deleted_message)
     val undoLabel = stringResource(R.string.action_undo)
+    val savedMessage = stringResource(R.string.recipe_saved)
 
     LaunchedEffect(selectedRecipeId) { detailViewModel.select(selectedRecipeId) }
+    LaunchedEffect(savedRecipeId) {
+        val recipeId = savedRecipeId ?: return@LaunchedEffect
+        if (recipeId != selectedRecipeId) navigator.navigateTo(ListDetailPaneScaffoldRole.Detail, recipeId)
+        scope.launch { snackbarHostState.showSnackbar(savedMessage) }
+        onSavedRecipeShown()
+    }
     LaunchedEffect(shortcuts) {
         shortcuts.collect { shortcut ->
             if (shortcut == AppShortcut.Search) {
@@ -140,6 +151,7 @@ fun RecipesScreen(
                                     },
                                     onFavoriteToggled = listViewModel::onFavoriteToggled,
                                     searchFocusRequester = searchFocusRequester,
+                                    onNewRecipe = onNewRecipe,
                                     headerAction = headerAction,
                                 )
                             }
@@ -162,6 +174,7 @@ fun RecipesScreen(
                                     onFavoriteToggled = detailViewModel::onFavoriteToggled,
                                     onDeleteConfirmed = detailViewModel::onDeleteConfirmed,
                                     onCook = { recipe -> onCook(recipe.id, recipe.servings) },
+                                    onEdit = { recipe -> onEdit(recipe.id) },
                                 )
                             }
                         }

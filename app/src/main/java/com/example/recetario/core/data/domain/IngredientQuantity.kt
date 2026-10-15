@@ -46,7 +46,7 @@ object IngredientQuantity {
     private val irregularSingulars = irregularPlurals.entries.associate { (singular, plural) -> plural to singular }
     private val unaccented = mapOf('á' to 'a', 'é' to 'e', 'í' to 'i', 'ó' to 'o', 'ú' to 'u')
 
-    private class Quantity(val value: Double, val upper: Double?, val separator: String, val range: IntRange)
+    class Quantity(val value: Double, val upper: Double?, val separator: String, val range: IntRange)
 
     fun scale(text: String, factor: Double): String {
         if (factor <= 0.0 || factor == 1.0) return text
@@ -63,7 +63,7 @@ object IngredientQuantity {
         return text.substring(0, quantity.range.first) + replacement + adjustedRest
     }
 
-    private fun find(text: String): Quantity? {
+    fun find(text: String): Quantity? {
         wordQuantity.find(text)?.groups?.get(1)?.let { word ->
             numberWords[word.value.lowercase()]?.let { return Quantity(it, null, "", word.range) }
         }

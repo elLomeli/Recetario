@@ -106,6 +106,7 @@ fun RecipeDetailPane(
     onFavoriteToggled: () -> Unit,
     onDeleteConfirmed: () -> Unit,
     onCook: (RecipeDetail) -> Unit,
+    onEdit: (RecipeDetail) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     when (state) {
@@ -134,6 +135,7 @@ fun RecipeDetailPane(
             onFavoriteToggled = onFavoriteToggled,
             onDeleteConfirmed = onDeleteConfirmed,
             onCook = onCook,
+            onEdit = onEdit,
             modifier = modifier,
         )
     }
@@ -150,6 +152,7 @@ private fun RecipeDetailContent(
     onFavoriteToggled: () -> Unit,
     onDeleteConfirmed: () -> Unit,
     onCook: (RecipeDetail) -> Unit,
+    onEdit: (RecipeDetail) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
@@ -197,6 +200,7 @@ private fun RecipeDetailContent(
                     }
                     Actions(
                         onCook = { onCook(recipe) },
+                        onEdit = { onEdit(recipe) },
                         onShare = { shareRecipe(context, resources, recipe) },
                         onDelete = { confirmingDelete = true },
                     )
@@ -344,12 +348,13 @@ private fun RecipePhoto(recipe: RecipeDetail, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Actions(onCook: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
+private fun Actions(onCook: () -> Unit, onEdit: () -> Unit, onShare: () -> Unit, onDelete: () -> Unit) {
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
         verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs),
     ) {
         Button(onClick = onCook) { IconAndText(R.drawable.ic_skillet, R.string.action_cook) }
+        OutlinedButton(onClick = onEdit) { IconAndText(R.drawable.ic_edit, R.string.action_edit) }
         OutlinedButton(onClick = onShare) { IconAndText(R.drawable.ic_share, R.string.action_share) }
         OutlinedButton(onClick = onDelete) { IconAndText(R.drawable.ic_delete, R.string.action_delete) }
     }
@@ -573,6 +578,7 @@ private fun RecipeDetailPanePreview() {
                 onFavoriteToggled = {},
                 onDeleteConfirmed = {},
                 onCook = {},
+                onEdit = {},
             )
         }
     }
@@ -593,6 +599,7 @@ private fun RecipeDetailPlaceholderPreview() {
                 onFavoriteToggled = {},
                 onDeleteConfirmed = {},
                 onCook = {},
+                onEdit = {},
             )
         }
     }

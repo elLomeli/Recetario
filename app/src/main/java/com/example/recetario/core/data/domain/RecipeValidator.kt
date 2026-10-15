@@ -30,7 +30,7 @@ object RecipeValidator {
     private val unsafeCharacters = Regex("[\\p{Cc}&&[^\\s]]|[\\u202A-\\u202E\\u2066-\\u2069]")
     private val whitespace = Regex("\\s+")
 
-    fun normalize(recipe: Recipe): Recipe = recipe.copy(
+    fun normalize(recipe: Recipe, keepEmptyLines: Boolean = false): Recipe = recipe.copy(
         name = recipe.name.singleLine(),
         ingredients = recipe.ingredients
             .map { ingredient ->
@@ -40,8 +40,8 @@ object RecipeValidator {
                     name = ingredient.name?.singleLine()?.take(MAX_INGREDIENT_LENGTH)?.ifEmpty { null },
                 )
             }
-            .filter { it.originalText.isNotEmpty() },
-        steps = recipe.steps.map { it.multiLine() }.filter { it.isNotEmpty() },
+            .filter { keepEmptyLines || it.originalText.isNotEmpty() },
+        steps = recipe.steps.map { it.multiLine() }.filter { keepEmptyLines || it.isNotEmpty() },
         notes = recipe.notes.multiLine(),
         origin = recipe.origin.singleLine(),
     )
