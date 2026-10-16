@@ -164,6 +164,8 @@ fun BookScreen(
                         recipes = recipes,
                         state = state,
                         turnState = turnState,
+                        cachedPlan = viewModel.lastPlan,
+                        onPlanReady = { viewModel.lastPlan = it },
                         onOpenRecipe = onOpenRecipe,
                         savedRecipeId = savedRecipeId,
                         onSavedRecipeShown = {
@@ -313,6 +315,8 @@ private fun OpenBook(
     recipes: List<BookRecipe>,
     state: BookUiState,
     turnState: PageTurnState,
+    cachedPlan: BookPlan?,
+    onPlanReady: (BookPlan) -> Unit,
     onOpenRecipe: (Long) -> Unit,
     savedRecipeId: Long?,
     onSavedRecipeShown: () -> Unit,
@@ -329,8 +333,8 @@ private fun OpenBook(
     BoxWithConstraints(Modifier.fillMaxSize()) {
             val size = bookSize(maxWidth, maxHeight - ControlsHeight)
             val geometry = with(density) { pageGeometry(size.pageWidth.toPx(), size.pageHeight.toPx(), density) }
-            val placeholder = remember(size.twoUp) { BookPlan(listOf(BookPage.Cover), size.twoUp, emptyMap()) }
-            val plan by produceState(placeholder, recipes, size.pageWidth, size.pageHeight, size.twoUp, density, styles) {
+            val coverOnly = remember(size.twoUp) { BookPlan(listOf(BookPage.Cover), size.twoUp, emptyMap()) }
+            val measured by produceState(cachedPlan?.takeIf { it.twoUp == size.twoUp }, recipes, size.pageWidth, size.pageHeight, size.twoUp, density, styles) {
                 value = withContext(Dispatchers.Default) {
                     val measurer = PageMeasurer(
                         TextMeasurer(fontResolver, density, layoutDirection, cacheSize = 0),
@@ -347,12 +351,13 @@ private fun OpenBook(
                         rowsPerIndexPage = (geometry.contentHeight / measurer.indexRowHeight).toInt(),
                         twoUp = size.twoUp,
                     )
-                }
+                }.also(onPlanReady)
             }
-            LaunchedEffect(plan) { turnState.settle(plan.spreadCount) }
-            LaunchedEffect(plan, savedRecipeId) {
+            val plan = measured ?: coverOnly
+            LaunchedEffect(measured) { measured?.let { turnState.settle(it.spreadCount) } }
+            LaunchedEffect(measured, savedRecipeId) {
                 val recipeId = savedRecipeId ?: return@LaunchedEffect
-                val page = plan.pageOfRecipe(recipeId) ?: return@LaunchedEffect
+                val page = measured?.pageOfRecipe(recipeId) ?: return@LaunchedEffect
                 onSavedRecipeShown()
                 turnState.turnTo(plan.spreadOf(page), plan.spreadCount)
             }

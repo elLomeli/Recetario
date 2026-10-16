@@ -72,9 +72,9 @@ private val ColorScheme.paper: Color
     get() = if (isDark) DarkPaper else background
 
 @Composable
-fun PaperSurface(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+fun PaperSurface(modifier: Modifier = Modifier, color: Color? = null, content: @Composable () -> Unit) {
     val colors = MaterialTheme.colorScheme
-    val paper = colors.paper
+    val paper = color ?: colors.paper
     val dark = colors.isDark
     val grain = remember(dark) {
         ShaderBrush(ImageShader(if (dark) darkGrain else lightGrain, TileMode.Repeated, TileMode.Repeated))

@@ -9,6 +9,7 @@ import com.example.recetario.core.data.model.CookbookColor
 import com.example.recetario.core.data.model.Recipe
 import com.example.recetario.core.data.model.RecipeCategory
 import com.example.recetario.core.data.model.SourceType
+import com.example.recetario.feature.book.domain.BookPlan
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -56,6 +57,8 @@ class BookViewModel @AssistedInject constructor(
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
+
+    var lastPlan: BookPlan? = null
 
     val uiState: StateFlow<BookUiState> =
         combine(repository.observeCookbooks(), repository.observeBookRecipes(cookbookId, favoritesOnly = cookbookId == null)) { books, recipes ->

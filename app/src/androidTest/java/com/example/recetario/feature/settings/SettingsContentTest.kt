@@ -1,6 +1,7 @@
 package com.example.recetario.feature.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -98,6 +99,7 @@ class SettingsContentTest {
 
         compose.onNodeWithText(context.getString(R.string.backup_running)).performScrollTo().assertIsDisplayed()
         compose.onNode(hasText(context.getString(R.string.backup_now)) and hasClickAction()).assertIsNotEnabled()
+        compose.onNode(hasText(context.getString(R.string.backup_restore)) and hasClickAction()).assertIsEnabled()
     }
 
     @Test

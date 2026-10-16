@@ -224,7 +224,7 @@ private fun BackupCard(state: SettingsUiState, actions: SettingsActions) {
                     Spacer(Modifier.width(MaterialTheme.spacing.xs))
                     Text(stringResource(R.string.backup_now))
                 }
-                OutlinedButton(onClick = actions::onShowBackups, enabled = !busy && !activity.loadingBackups) {
+                OutlinedButton(onClick = actions::onShowBackups, enabled = !activity.restoring && !activity.loadingBackups) {
                     Icon(painterResource(R.drawable.ic_restore), contentDescription = null)
                     Spacer(Modifier.width(MaterialTheme.spacing.xs))
                     Text(stringResource(R.string.backup_restore))

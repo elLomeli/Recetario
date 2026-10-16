@@ -277,6 +277,7 @@ fun BookPageView(
 private fun Paper(side: PageSide, number: Int?, tint: Color?, modifier: Modifier, content: @Composable () -> Unit) {
     val shadow = Color.Black.copy(alpha = if (MaterialTheme.colorScheme.isDark) SPINE_SHADOW_ALPHA * 2 else SPINE_SHADOW_ALPHA)
     PaperSurface(
+        color = MaterialTheme.colorScheme.surfaceBright,
         modifier = modifier
             .fillMaxSize()
             .clip(side.shape())

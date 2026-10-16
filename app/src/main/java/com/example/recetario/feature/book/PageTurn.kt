@@ -169,7 +169,7 @@ private fun TwoPages(
     val progress = state.progress.value
     val front = rememberGraphicsLayer()
     val back = rememberGraphicsLayer()
-    val paper = MaterialTheme.colorScheme.background
+    val paper = MaterialTheme.colorScheme.surfaceBright
     fun closed(spread: Int) = if (plan.spread(spread).left == null) 1f else 0f
     val closedness = if (target == null) closed(from) else closed(from) + (closed(target) - closed(from)) * progress
     Box(
@@ -229,7 +229,7 @@ private fun OnePage(
     val target = state.target
     val progress = state.progress.value
     val front = rememberGraphicsLayer()
-    val paper = MaterialTheme.colorScheme.background
+    val paper = MaterialTheme.colorScheme.surfaceBright
     Box(modifier.size(pageWidth, pageHeight)) {
         val single = @Composable { index: Int, extra: Modifier ->
             plan.pages.getOrNull(index)?.let { content ->
