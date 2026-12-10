@@ -2,6 +2,29 @@
 
 Recetario para tablet Android: crea, consulta, edita, busca y organiza tus recetas. Funciona sin conexión, digitaliza recetas impresas o manuscritas con la cuota gratuita de Gemini mediante Firebase AI Logic y respalda todo en tu Google Drive.
 
+## Funciones
+
+- **Digitalización con IA:** escanea una receta impresa o escrita a mano (ML Kit Document Scanner) y Gemini, mediante Firebase AI Logic, la transcribe a una receta editable con ingredientes, cantidades y pasos.
+- **Cola de lectura y bandeja «Por revisar»:** los escaneos se procesan en segundo plano con WorkManager y esperan tu revisión antes de guardarse.
+- **Recetario físico:** varios libros de recetas con diseño de papel y animación de paso de página.
+- **Búsqueda de texto completo** (Room FTS) y organización por categorías.
+- **Modo cocina:** pasos grandes y legibles mientras cocinas, con la pantalla encendida.
+- **Fotos:** cámara, galería y editor de imagen para cada receta.
+- **Respaldo y restauración en Google Drive**, automáticos y sin sobrescribir un respaldo con datos vacíos.
+- **Funciona sin conexión** e interfaz adaptable a tableta y teléfono, en horizontal y vertical.
+
+## Tecnologías
+
+| Área | Herramientas |
+|---|---|
+| Lenguaje e interfaz | Kotlin, Jetpack Compose, Material 3 Adaptive, Navigation Compose, Coil |
+| Arquitectura | Capas `core` / `feature`, ViewModel, Coroutines y Flow, inyección de dependencias con Hilt |
+| Datos | Room (FTS, migraciones con esquemas exportados), DataStore, kotlinx.serialization |
+| APIs y servicios | Firebase AI Logic (Gemini), App Check (Play Integrity), Remote Config, API de Google Drive, ML Kit |
+| Trabajo en segundo plano | WorkManager |
+| Calidad | Pruebas unitarias, de interfaz (Compose UI Test) y de flujo completo con Hilt; pruebas de migración de Room; Lint |
+| Rendimiento y entrega | Baseline Profile, R8 (minificación y reducción de recursos), GitHub Actions, Dependabot |
+
 ## Dispositivo objetivo
 
 - Samsung Galaxy Tab S12 Ultra: pantalla de 14.6" (2960x1848), 12 GB de RAM, Android 17 con One UI 9, S Pen.
