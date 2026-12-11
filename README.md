@@ -1,5 +1,11 @@
 # Recetario
 
+[![CI](https://github.com/elLomeli/Recetario/actions/workflows/ci.yml/badge.svg)](https://github.com/elLomeli/Recetario/actions/workflows/ci.yml)
+![Kotlin](https://img.shields.io/badge/Kotlin-7F52FF?logo=kotlin&logoColor=white)
+![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-4285F4?logo=jetpackcompose&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-DD2C00?logo=firebase&logoColor=white)
+![Android](https://img.shields.io/badge/Android-11%2B%20(API%2030)-34A853?logo=android&logoColor=white)
+
 Recetario para tablet Android: crea, consulta, edita, busca y organiza tus recetas. Funciona sin conexión, digitaliza recetas impresas o manuscritas con la cuota gratuita de Gemini mediante Firebase AI Logic y respalda todo en tu Google Drive.
 
 ## Funciones
